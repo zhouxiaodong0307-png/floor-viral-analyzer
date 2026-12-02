@@ -20,7 +20,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
     const source=document.getElementById('contractPreview'),before=source.innerHTML,ordersBefore=JSON.stringify(orders());
     await document.fonts.ready;window.MuyeContractLayoutV492.refresh();
     const preview=document.querySelector('.v494-online');
-    const pages=window.MuyeContractLayoutV492.paginate(source),host=document.createElement('div');host.append(...pages);document.body.append(host);
+    const pages=window.MuyeContractLayoutV492.paginate(source),host=document.createElement('div');host.style.cssText='position:absolute;left:-15000px;top:0;width:210mm;visibility:hidden;pointer-events:none';host.append(...pages);document.body.append(host);
     const text=p=>p.textContent.replace(/\s/g,'');
     const content=pages.map(p=>text(p.querySelector('.v492-body'))).join('');
     const original=[...source.children].filter(x=>!x.classList.contains('print-hide')).map(text).join('');
