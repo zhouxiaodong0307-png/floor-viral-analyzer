@@ -42,12 +42,12 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
     // A multi-page table and long clause must retain every row/text character and signature intact.
     const extra=source.cloneNode(true),t=extra.querySelector('.contract-table tbody'),r=t.rows[0];
     for(let i=1;i<=45;i++){const n=r.cloneNode(true);n.cells[0].textContent='测试项目'+i;t.appendChild(n)}
-    const p=document.createElement('p');p.className='contract-text';p.textContent='测试长条款原文。'.repeat(300);extra.append(p);
+    const longClause=document.createElement('p');longClause.className='contract-text';longClause.textContent='测试长条款原文。'.repeat(300);extra.append(longClause);
     const sign=document.createElement('div');sign.className='contract-sign';sign.innerHTML='<div>甲方签字：________</div><div>乙方签字：________</div>';extra.append(sign);
     const extraPages=window.MuyeContractLayoutV492.paginate(extra);
     const rows=extraPages.flatMap(x=>[...x.querySelectorAll('.contract-table tbody tr')]);
     const ptext=extraPages.flatMap(x=>[...x.querySelectorAll('.contract-text')]).map(x=>x.textContent).join('');
-    return {geo,styles,content,original,previewSame,previewGeometry,orphans,heads,sourceHeads:source.querySelectorAll('h3').length,rendered,bytes,ordersSame:ordersBefore===JSON.stringify(orders()),htmlSame:before===source.innerHTML,extraRows:rows.length,extraLong:ptext.includes(p.textContent),signCount:extraPages.filter(x=>x.querySelector('.contract-sign')).length};
+    return {geo,styles,content,original,previewSame,previewGeometry,orphans,heads,sourceHeads:source.querySelectorAll('h3').length,rendered,bytes,ordersSame:ordersBefore===JSON.stringify(orders()),htmlSame:before===source.innerHTML,extraRows:rows.length,extraLong:ptext.includes(longClause.textContent),signCount:extraPages.filter(x=>x.querySelector('.contract-sign')).length};
    });
    assert.equal(result.content,result.original,'no clause changes or omission');assert.ok(result.previewSame,'continuous preview preserves source text');
    assert.ok(result.ordersSame&&result.htmlSame);
