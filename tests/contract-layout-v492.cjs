@@ -43,10 +43,10 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
     const rendered=[];const orig=window.html2canvas;
     window.html2canvas=async(...args)=>{const signatureCount=args[0].querySelectorAll('.v495-sign-fields').length;const c=await orig(...args);const data=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let black=0;for(let i=0;i<data.length;i+=4*97)if(data[i]<180&&data[i+1]<180&&data[i+2]<180&&data[i+3]>0)black++;rendered.push({w:c.width,h:c.height,black,signatureCount});return c};
     // Capture actual generated PDF files; do not send anything externally.
-    let file=null,downloadedBlob=null,downloadedName='',shareCalls=0;
+    let file=null,downloadedBlob=null,downloadedName='',shareCalls=0,shareKeys=[];
     const createURL=URL.createObjectURL,click=HTMLAnchorElement.prototype.click;
     Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true});
-    Object.defineProperty(navigator,'share',{configurable:true,value:async payload=>{shareCalls++;file=payload.files?.[0]||null}});
+    Object.defineProperty(navigator,'share',{configurable:true,value:async payload=>{shareCalls++;shareKeys=Object.keys(payload).sort();file=payload.files?.[0]||null}});
     try{
       URL.createObjectURL=function(blob){downloadedBlob=blob;return createURL.call(this,blob)};
       HTMLAnchorElement.prototype.click=function(){downloadedName=this.download};
@@ -71,7 +71,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
     const extraPages=window.MuyeContractLayoutV492.paginate(extra);
     const rows=extraPages.flatMap(x=>[...x.querySelectorAll('.contract-table tbody tr')]);
     const ptext=extraPages.flatMap(x=>[...x.querySelectorAll('.contract-text')]).map(x=>x.textContent).join('');
-    return {geo,styles,content,original,previewSame,previewGeometry,formal,orphans,heads,sourceHeads:source.querySelectorAll('h3').length,rendered:electronicRenders,signedRenders,signedBytes,signedName,shareCalls,electronicDownloadName,bytes,ordersSame:ordersBefore===JSON.stringify(orders()),htmlSame:before===source.innerHTML,extraRows:rows.length,extraLong:ptext.includes(longClause.textContent),signCount:extraPages.filter(x=>x.querySelector('.contract-sign')).length};
+    return {geo,styles,content,original,previewSame,previewGeometry,formal,orphans,heads,sourceHeads:source.querySelectorAll('h3').length,rendered:electronicRenders,signedRenders,signedBytes,signedName,shareCalls,shareKeys,electronicDownloadName,bytes,ordersSame:ordersBefore===JSON.stringify(orders()),htmlSame:before===source.innerHTML,extraRows:rows.length,extraLong:ptext.includes(longClause.textContent),signCount:extraPages.filter(x=>x.querySelector('.contract-sign')).length};
    });
    assert.equal(result.content,result.original,'no clause changes or omission');assert.ok(result.previewSame,'continuous preview preserves source text');
    assert.ok(result.ordersSame&&result.htmlSame);
@@ -88,7 +88,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
    assert.equal(g.itemSpacing,6);assert.equal(g.padding,width<640?12:36);
    assert.equal(g.cellDisplay,'table-cell');assert.equal(formal.tableFont,width<640?13:14);
    assert.equal(g.pageCount,0);assert.ok(formal.headerHidden&&formal.navHidden&&formal.backVisible&&formal.info);
-   assert.equal(formal.partyBordersRemoved,true);assert.ok(formal.productBorder>0&&formal.pdfProductBorder>0);assert.equal(formal.signatureColumns,0);assert.equal(formal.pdfSignatureCount,0);assert.equal(formal.printLabel,'打印合同');assert.equal(formal.downloadLabel,'下载合同PDF（签章版）');assert.equal(formal.shareLabel,'微信发送电子合同');assert.equal(result.shareCalls,1);assert.equal(result.electronicDownloadName,'');assert.ok(result.signedName.endsWith('.pdf'));assert.equal(result.signedRenders.reduce((n,p)=>n+p.signatureCount,0),1);assert.ok(result.rendered.every(x=>x.signatureCount===0),'shared PDF never contains the added signature boxes');assert.equal(formal.totalBackground,'rgba(0, 0, 0, 0)');
+   assert.equal(formal.partyBordersRemoved,true);assert.ok(formal.productBorder>0&&formal.pdfProductBorder>0);assert.equal(formal.signatureColumns,0);assert.equal(formal.pdfSignatureCount,0);assert.equal(formal.printLabel,'打印合同');assert.equal(formal.downloadLabel,'下载合同PDF（签章版）');assert.equal(formal.shareLabel,'微信发送电子合同');assert.equal(result.shareCalls,1);assert.deepEqual(result.shareKeys,width<640?['files','title']:['files']);assert.equal(result.electronicDownloadName,'');assert.ok(result.signedName.endsWith('.pdf'));assert.equal(result.signedRenders.reduce((n,p)=>n+p.signatureCount,0),1);assert.ok(result.rendered.every(x=>x.signatureCount===0),'shared PDF never contains the added signature boxes');assert.equal(formal.totalBackground,'rgba(0, 0, 0, 0)');
    assert.ok(g.total&&g.totalScroll<=g.totalWidth+2,'total fits');
    assert.equal(result.orphans,false);assert.equal(result.heads,result.sourceHeads);
    for(const g of result.geo){assert.ok(Math.abs(g.w-210*96/25.4)<.1);assert.ok(Math.abs(g.h-297*96/25.4)<.1);assert.ok(g.bh<=261*96/25.4);assert.ok(Math.abs(g.bw-174*96/25.4)<.1)}
@@ -99,13 +99,13 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
    for(const p of doc.getPages()){const {width:w,height:h}=p.getSize();assert.ok(Math.abs(w-210*72/25.4)<.1);assert.ok(Math.abs(h-297*72/25.4)<.1)}
    assert.equal(result.extraRows,46);assert.equal(result.extraLong,true);assert.equal(result.signCount,1);
    if(baseline)assert.deepEqual(result.geo,baseline);else baseline=result.geo;
-   fs.mkdirSync('/tmp/v499-artifacts',{recursive:true});await page.locator('.v494-online').screenshot({path:'/tmp/v499-artifacts/reader-'+width+'.png'});
+   fs.mkdirSync('/tmp/v500-artifacts',{recursive:true});await page.locator('.v494-online').screenshot({path:'/tmp/v500-artifacts/reader-'+width+'.png'});
    await page.evaluate(()=>{document.body.classList.add('print-contract');window.MuyeContractLayoutV492.preparePrint(document.getElementById('contractPreview'))});
    await page.emulateMedia({media:'print'});
    const native=await page.pdf({format:'A4',preferCSSPageSize:true,printBackground:true});
    assert.equal((await PDFDocument.load(native)).getPageCount(),result.geo.length,'native print same page count');
-   if(width===1280){fs.mkdirSync('/tmp/v499-artifacts',{recursive:true});fs.writeFileSync('/tmp/v499-artifacts/layout-sanitized.pdf',bytes);fs.writeFileSync('/tmp/v499-artifacts/print-sanitized.pdf',native)}
-   console.log('PASS V499 native file sharing on desktop and mobile, signature PDF and optional opener',width,result.geo.length);
+   if(width===1280){fs.mkdirSync('/tmp/v500-artifacts',{recursive:true});fs.writeFileSync('/tmp/v500-artifacts/layout-sanitized.pdf',bytes);fs.writeFileSync('/tmp/v500-artifacts/print-sanitized.pdf',native)}
+   console.log('PASS V500 Mac file-only share and unchanged mobile sharing',width,result.geo.length);
    await page.emulateMedia({media:'screen'});await page.evaluate(()=>document.body.classList.remove('print-contract'));await page.locator('.v495-topbar button').click();await page.waitForFunction(()=>!document.body.classList.contains('v495-contract-open'));assert.notEqual(await page.locator('.app>header').evaluate(e=>getComputedStyle(e).display),'none','header restores on return');
    const openerResult=await page.evaluate(()=>{
      const a=orders(),o=a.find(x=>x.id===949201);const expected=o.sales;
