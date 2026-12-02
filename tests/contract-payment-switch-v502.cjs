@@ -20,11 +20,12 @@ await page.evaluate(()=>{
  $('depositRate').value=35;$('paymentMode').value='staged';['stage1Rate','stage2Rate','stage3Rate'].forEach((id,i)=>$(id).value=[50,40,10][i]);syncAllRatioValues();syncPaymentMode();generateContract('electronic');
 });
 const before=await read();
+assert.ok(before.clause.includes('50%（¥5,000.01）作为定金。'));assert.ok(!before.clause.includes('定金/预付款'));
 await page.locator('#contractPaymentModeBtn').click();
 assert.equal(await page.locator('#uiPickerTitle').textContent(),'付款安排');
 await page.locator('#uiPickerOptions button').filter({hasText:'定金 + 余款'}).click();
 let r=await read();
-assert.equal(r.mode,'normal');assert.deepEqual(r.amounts,[3500,6500.01]);assert.equal(r.total,before.total);assert.equal(r.rest,before.rest);
+assert.equal(r.mode,'normal');assert.ok(r.clause.includes('35%（¥3,500）作为定金。'));assert.ok(r.clause.includes('剩余款项 ¥6,500.01，于发货当日结清。'));assert.deepEqual(r.amounts,[3500,6500.01]);assert.equal(r.total,before.total);assert.equal(r.rest,before.rest);
 assert.ok(!r.clause.includes('货物到达现场并经乙方验收后'));assert.ok(r.clause.includes('3. 木地板'));assert.equal(r.label,'付款方式转换');
 await page.locator('#contractPaymentModeBtn').click();
 await page.locator('#uiPickerOptions button').filter({hasText:'分阶段付款'}).click();
@@ -36,6 +37,16 @@ await page.evaluate(()=>{
  setContractFullEdit(true);
  const n=document.createElement('p');n.textContent='手工补充约定必须保留';$('contractPreview').appendChild(n);if(finishContractFullEdit()===false)throw Error('manual edit');
 });
+assert.ok((await read()).clause.includes('35%（¥3,500）作为定金。'));assert.ok((await read()).clause.includes('剩余款项 ¥6,500，于发货当日结清。'));
+// Existing saved contract retains old wording until the user explicitly switches its payment method.
+const legacyHtml=await page.evaluate(()=>{
+ const a=orders(),doc=a[0].contractEditedDocuments.electronic;
+ doc.html=doc.html.replace('作为定金。','作为定金/预付款。').replace('发货当日结清','发货前结清');
+ localStorage.setItem(KEY,JSON.stringify(a));return doc.html;
+});
+await page.evaluate(()=>{returnFromOrderContract();sendOrderContract(949502)});
+assert.ok((await read()).clause.includes('作为定金/预付款。'));assert.ok((await read()).clause.includes('发货前结清'));
+assert.equal(await page.evaluate(()=>orders()[0].contractEditedDocuments.electronic.html),legacyHtml);
 const orderBefore=await page.evaluate(()=>orders()[0]);
 assert.equal(await page.evaluate(()=>switchContractPaymentV502('staged')),true,alerts.join('\n'));
 let order=await page.evaluate(()=>orders()[0]);
@@ -43,9 +54,9 @@ assert.equal(order.paymentMode,'staged');assert.deepEqual([order.paymentPlan.sta
 assert.ok(order.contractEditedDocuments.electronic.html.includes('手工补充约定必须保留'));assert.ok(order.contractRevisionHistory.some(x=>x.html===orderBefore.contractEditedDocuments.electronic.html));
 assert.equal(await page.evaluate(()=>window.contractReadyV490()),true);
 await page.evaluate(()=>{returnFromOrderContract();sendOrderContract(949502)});
-assert.ok((await read()).clause.includes('安装完成后，乙方支付剩余'));
+assert.ok((await read()).clause.includes('安装完成后，乙方支付剩余'));assert.ok((await read()).clause.includes('作为定金。'));
 assert.equal(await page.evaluate(()=>switchContractPaymentV502('normal')),true,alerts.join('\n'));
-order=await page.evaluate(()=>orders()[0]);assert.equal(order.paymentMode,'normal');assert.equal(order.depositRate,35);assert.equal(order.paymentPlan,null);assert.deepEqual((await read()).amounts,[3500,6500]);assert.equal(await page.evaluate(()=>window.contractReadyV490()),true);
+order=await page.evaluate(()=>orders()[0]);assert.equal(order.paymentMode,'normal');assert.equal(order.depositRate,35);assert.equal(order.paymentPlan,null);assert.deepEqual((await read()).amounts,[3500,6500]);assert.ok((await read()).clause.includes('剩余款项 ¥6,500，于发货当日结清。'));assert.equal(await page.evaluate(()=>window.contractReadyV490()),true);
 await page.evaluate(()=>{const a=orders();a[0].paid=1000;a[0].paymentHistory=[{type:'定金',amount:1000,date:'2026-12-02'}];localStorage.setItem(KEY,JSON.stringify(a))});
 const paidBefore=await page.evaluate(()=>JSON.stringify(orders()));accept=false;
 assert.equal(await page.evaluate(()=>switchContractPaymentV502('staged')),false);assert.equal(await page.evaluate(()=>JSON.stringify(orders())),paidBefore);
