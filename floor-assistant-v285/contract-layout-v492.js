@@ -1,34 +1,38 @@
-/* V492: one A4 layout for editable source, paged preview, PDF and print.
+/* V493: one A4 layout for editable source, paged preview, PDF and print.
    This module never writes business records or changes saved contract HTML. */
 (function(){
 'use strict';
 const CSS=
-'.v492-sheet,#contractPreview{font-family:"SimSun","Songti SC","Noto Serif CJK SC","AR PL SungtiL GB",serif!important;font-size:14pt!important;line-height:1.5!important;color:#000!important;background:#fff!important;box-sizing:border-box!important;letter-spacing:normal!important;text-size-adjust:none!important;-webkit-text-size-adjust:none!important}'+
+'.v492-sheet,#contractPreview{font-family:"SimSun","Songti SC","Noto Serif CJK SC","AR PL SungtiL GB",serif!important;font-size:14pt!important;line-height:1.3!important;color:#000!important;background:#fff!important;box-sizing:border-box!important;letter-spacing:normal!important;text-size-adjust:none!important;-webkit-text-size-adjust:none!important}'+
 '.v492-sheet *,#contractPreview *{box-sizing:border-box;color:#000!important}'+
-'.v492-sheet .contract-title,#contractPreview .contract-title{font-family:"SimHei","Heiti SC","PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif!important;font-size:22pt!important;font-weight:700!important;text-align:center!important;line-height:1.5!important;letter-spacing:normal!important;margin:0 0 6pt!important}'+
-'.v492-sheet h3,#contractPreview h3{font-family:"SimHei","Heiti SC","PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif!important;font-size:15pt!important;font-weight:700!important;line-height:1.5!important;margin:6pt 0!important;break-after:avoid;page-break-after:avoid}'+
-'.v492-sheet .contract-info,.v492-sheet .contract-sign,#contractPreview .contract-info,#contractPreview .contract-sign{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:0 10pt!important;font-size:14pt!important;line-height:1.5!important;margin:0 0 6pt!important;overflow-wrap:anywhere;break-inside:avoid}'+
-'.v492-sheet .contract-text,.v492-sheet .contract-account,.v492-sheet p,#contractPreview .contract-text,#contractPreview .contract-account,#contractPreview p{font-size:14pt!important;line-height:1.5!important;margin:0 0 6pt!important;overflow-wrap:anywhere;orphans:2;widows:2}'+
-'.v492-sheet .contract-account,#contractPreview .contract-account{border-top:1px solid #000!important;padding-top:6pt!important;margin-top:6pt!important;break-inside:avoid;page-break-inside:avoid}'+
-'.v492-sheet .contract-table,#contractPreview .contract-table{width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;font-size:12pt!important;line-height:1.5!important;margin:0 0 6pt!important}'+
-'.v492-sheet .contract-table th,.v492-sheet .contract-table td,#contractPreview .contract-table th,#contractPreview .contract-table td{font-family:inherit!important;font-size:12pt!important;line-height:1.5!important;text-align:center!important;vertical-align:middle!important;padding:6pt 4pt!important;border:1px solid #000!important;overflow-wrap:anywhere}'+
+'.v492-sheet .contract-title,#contractPreview .contract-title{font-family:"SimHei","Heiti SC","PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif!important;font-size:22pt!important;font-weight:700!important;text-align:center!important;line-height:1.3!important;letter-spacing:normal!important;margin:0 0 3pt!important}'+
+'.v492-sheet h3,#contractPreview h3{font-family:"SimHei","Heiti SC","PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif!important;font-size:15pt!important;font-weight:700!important;line-height:1.3!important;margin:3pt 0!important;break-after:avoid;page-break-after:avoid}'+
+'.v492-sheet .contract-info,.v492-sheet .contract-sign,#contractPreview .contract-info,#contractPreview .contract-sign{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:0 10pt!important;font-size:14pt!important;line-height:1.3!important;margin:0 0 3pt!important;overflow-wrap:anywhere;break-inside:avoid}'+
+'.v492-sheet .contract-text,.v492-sheet .contract-account,.v492-sheet p,#contractPreview .contract-text,#contractPreview .contract-account,#contractPreview p{font-size:14pt!important;line-height:1.3!important;margin:0 0 3pt!important;overflow-wrap:anywhere;orphans:2;widows:2}'+
+'.v492-sheet .contract-account,#contractPreview .contract-account{border-top:1px solid #000!important;padding-top:3pt!important;margin-top:3pt!important;break-inside:avoid;page-break-inside:avoid}'+
+'.v492-sheet .contract-table,#contractPreview .contract-table{width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;font-size:13pt!important;line-height:1.3!important;margin:0 0 3pt!important}'+
+'.v492-sheet .contract-table th,.v492-sheet .contract-table td,#contractPreview .contract-table th,#contractPreview .contract-table td{font-family:inherit!important;font-size:13pt!important;line-height:1.3!important;text-align:center!important;vertical-align:middle!important;padding:4pt 3pt!important;border:1px solid #000!important;overflow-wrap:anywhere}'+
 '.v492-sheet .contract-table th,#contractPreview .contract-table th{font-weight:700!important;background:#fff!important}'+
 '.v492-sheet .contract-table tr,#contractPreview .contract-table tr{break-inside:avoid;page-break-inside:avoid}'+
-'.v492-sheet .v492-total,#contractPreview p:has([data-contract-total]){font-size:16pt!important;font-weight:700!important;line-height:1.5!important;margin:0 0 6pt!important}'+
+'.v492-sheet .v492-total,#contractPreview p:has([data-contract-total]){font-size:16pt!important;font-weight:700!important;line-height:1.3!important;margin:0 0 3pt!important}'+
 '.v492-sheet .v492-total *,#contractPreview p:has([data-contract-total]) *{font-size:inherit!important;font-weight:700!important}'+
-'.v492-sheet{position:relative!important;display:block!important;width:210mm!important;min-width:210mm!important;max-width:210mm!important;height:297mm!important;padding:25mm!important;margin:0!important;border:0!important;overflow:hidden!important;flex:none!important}'+
-'.v492-body{display:flow-root!important;width:160mm!important;min-width:160mm!important;max-width:160mm!important;margin:0!important;padding:0!important;box-sizing:border-box!important}'+
-'.v492-page-no{position:absolute!important;left:25mm!important;right:25mm!important;bottom:11mm!important;text-align:center!important;font-size:10.5pt!important;line-height:1.5!important;font-weight:400!important}'+
+'.v492-sheet{position:relative!important;display:block!important;width:210mm!important;min-width:210mm!important;max-width:210mm!important;height:297mm!important;padding:15mm 12mm!important;margin:0!important;border:0!important;overflow:hidden!important;flex:none!important}'+
+'.v492-body{display:flow-root!important;width:186mm!important;min-width:186mm!important;max-width:186mm!important;margin:0!important;padding:0!important;box-sizing:border-box!important}'+
+'.v492-page-no{position:absolute!important;left:12mm!important;right:12mm!important;bottom:5mm!important;text-align:center!important;font-size:10.5pt!important;line-height:1.3!important;font-weight:400!important}'+
 '.v492-viewport{width:100%;max-width:100%;overflow-x:auto;padding:0 0 8px;min-width:0;overscroll-behavior-x:contain}'+
 '.v492-preview-pages{display:flex;flex-direction:column;align-items:flex-start;gap:12px;width:max-content;min-width:210mm;margin:0 auto}'+
 '.v492-preview-pages .v492-sheet{outline:1px solid #dedede;outline-offset:-1px}'+
-'#contractPreview{width:210mm!important;min-width:210mm!important;max-width:210mm!important;padding:25mm!important;margin:0 auto!important;border:0!important;overflow:visible!important}'+
+'#contractPreview{width:210mm!important;min-width:210mm!important;max-width:210mm!important;padding:15mm 12mm!important;margin:0 auto!important;border:0!important;overflow:visible!important}'+
 '#contractPreview.v492-source-hidden:not([contenteditable="true"]){display:none!important}'+
 '#contractPreview[contenteditable="true"]+.v492-preview-pages{display:none!important}'+
 '.v492-print-pages{display:none}'+
+'.v492-sheet .contract-info,#contractPreview .contract-info{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)!important;gap:0 8pt!important}'+
+'.v492-sheet .contract-info>div,#contractPreview .contract-info>div{min-width:0;overflow-wrap:anywhere;word-break:normal}'+
+'@media screen{#contractDoc{margin-left:4px!important;margin-right:4px!important}#contractDoc>.box{padding:8px!important;min-width:0!important} .v492-viewport{container-type:inline-size;overflow-x:hidden;padding:0!important} .v492-preview-pages{width:100%!important;min-width:0!important;max-width:none!important;gap:8px!important} .v492-preview-pages>.v492-sheet,#contractPreview{width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;padding:16px clamp(8px,2.5vw,35px) 12px!important} .v492-preview-pages>.v492-sheet>.v492-body{width:100%!important;min-width:0!important;max-width:none!important} .v492-preview-pages .v492-page-no{position:static!important;margin-top:8px!important} .v492-preview-pages>.v492-sheet{overflow:visible!important} }'+
+'@container (max-width:620px){.v492-preview-pages .contract-info,#contractPreview .contract-info{grid-template-columns:minmax(0,1fr)!important;gap:0!important}.v492-preview-pages .contract-table th,.v492-preview-pages .contract-table td,#contractPreview .contract-table th,#contractPreview .contract-table td{padding:3pt 2pt!important}}'+
 '@media print{body.print-contract>.app{display:none!important}body.print-contract>.v492-print-pages{display:block!important;margin:0!important;padding:0!important}body.print-contract{margin:0!important;padding:0!important;background:#fff!important} .v492-sheet{break-after:page;page-break-after:always;outline:0!important;box-shadow:none!important} .v492-sheet:last-child{break-after:auto;page-break-after:auto}}';
 const style=document.createElement('style');style.id='v492-contract-style';style.textContent=CSS;document.head.appendChild(style);
-const LIMIT=247*96/25.4;
+const LIMIT=267*96/25.4;
 function clean(el){
  const x=el.cloneNode(true);
  for(const a of [x,...x.querySelectorAll('*')]){a.removeAttribute('id');a.removeAttribute('contenteditable');a.removeAttribute('tabindex');a.removeAttribute('spellcheck');a.removeAttribute('inputmode')}
