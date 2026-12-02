@@ -10257,8 +10257,8 @@ function checkOrderAmountConsistency(order){const finalAmount=calcOrderFinalAmou
     // Payment-mode changes are supported when the previous standard payment clauses are recognizable.
     const p=pay.textContent,staged=/乙方支付剩余\s*[\d.]+\s*%/.test(p);
     if(staged!==(q.paymentMode==='staged')){
-      const standardNormal=/1\.\s*合同签订后，乙方支付合同总价的\s*[\d.]+\s*%[（(][¥￥]?[\d,.，]+[）)]作为定金\/预付款。2\.\s*剩余款项\s*[¥￥]?[\d,.，]+，于[^。]+。/;
-      const standardStaged=/1\.\s*合同签订后，乙方支付合同总价的\s*[\d.]+\s*%[（(][¥￥]?[\d,.，]+[）)]作为定金\/预付款。2\.\s*货物到达现场并经乙方验收后，乙方支付合同总价的\s*[\d.]+\s*%[（(][¥￥]?[\d,.，]+[）)]。3\.\s*安装完成后，乙方支付剩余\s*[\d.]+\s*%[（(][¥￥]?[\d,.，]+[）)]，至此合同价款结清。/;
+      const standardNormal=/1\.\s*合同签订后，乙方支付合同总价的\s*[\d.]+\s*%[（(][¥￥]?[\d,.，]+[）)]作为定金\/预付款。\s*2\.\s*剩余款项\s*[¥￥]?\s*\d+(?:[,，]\d{3})*(?:\.\d+)?\s*，?\s*于[^。]*。/;
+      const standardStaged=/1\.\s*合同签订后，乙方支付合同总价的\s*[\d.]+\s*%[（(][¥￥]?[\d,.，]+[）)]作为定金\/预付款。\s*2\.\s*货物到达现场并经乙方验收后，乙方支付合同总价的\s*[\d.]+\s*%[（(][¥￥]?[\d,.，]+[）)]。\s*3\.\s*安装完成后，乙方支付剩余\s*[\d.]+\s*%[（(][¥￥]?[\d,.，]+[）)]，至此合同价款结清。/;
       const old=staged?standardStaged:standardNormal;
       if(!old.test(p))throw Error('自定义付款条款需要人工确认');
       const balance=String(o.balanceNode||'发货前结清');
@@ -10280,7 +10280,7 @@ function checkOrderAmountConsistency(order){const finalAmount=calcOrderFinalAmou
       payRate('安装完成后，乙方支付剩余 ','stage3',q.stage3Rate,q.stage3Amount);
     }else{
       payRate('合同签订后，乙方支付合同总价的 ','deposit',q.depositRate,q.deposit);
-      part(pay,/剩余款项\s*[¥￥]?\s*[\d,.，]+/,'剩余款项 '+amount('remain',q.remain));
+      part(pay,/剩余款项\s*[¥￥]?\s*\d+(?:[,，]\d{3})*(?:\.\d+)?/,'剩余款项 '+amount('remain',q.remain));
     }
     part(pay,/木地板(?:实际总面积为|按订单确认的销售面积计价)[^。]*。/,
       '木地板实际总面积为 '+contractFmtNumber(q.area)+'㎡，按订单确认的计价面积计算，本合同暂按合计 <span data-contract-bill-area>'+contractFmtNumber(q.billArea)+'</span>㎡计价。');
@@ -11474,8 +11474,8 @@ function paymentTermsV502(html,mode,rates,balanceNode){
  const amount=(key,c)=>'<span data-contract-pay-amount="'+key+'">'+escHtml(money(c/100))+'</span>';
  const rate=(key,n)=>'<span data-contract-pay-rate="'+key+'">'+escHtml(String(n))+'</span>';
  const first='1. 合同签订后，乙方支付合同总价的 ';
- const normal=/^1\.\s*合同签订后，乙方支付合同总价的\s*[\d.]+\s*%[（(]\s*[¥￥]?\s*[\d,.，]+\s*[）)]作为定金\/预付款。2\.\s*剩余款项\s*[¥￥]?\s*[\d,.，]+，于[^。]+。/;
- const staged=/^1\.\s*合同签订后，乙方支付合同总价的\s*[\d.]+\s*%[（(]\s*[¥￥]?\s*[\d,.，]+\s*[）)]作为定金\/预付款。2\.\s*货物到达现场并经乙方验收后，乙方支付合同总价的\s*[\d.]+\s*%[（(]\s*[¥￥]?\s*[\d,.，]+\s*[）)]。3\.\s*安装完成后，乙方支付剩余\s*[\d.]+\s*%[（(]\s*[¥￥]?\s*[\d,.，]+\s*[）)]，至此合同价款结清。/;
+ const normal=/^\s*1\.\s*合同签订后，乙方支付合同总价的\s*[\d.]+\s*%[（(]\s*[¥￥]?\s*[\d,.，]+\s*[）)]作为定金\/预付款。\s*2\.\s*剩余款项\s*[¥￥]?\s*\d+(?:[,，]\d{3})*(?:\.\d+)?\s*，?\s*于[^。]*。/;
+ const staged=/^\s*1\.\s*合同签订后，乙方支付合同总价的\s*[\d.]+\s*%[（(]\s*[¥￥]?\s*[\d,.，]+\s*[）)]作为定金\/预付款。\s*2\.\s*货物到达现场并经乙方验收后，乙方支付合同总价的\s*[\d.]+\s*%[（(]\s*[¥￥]?\s*[\d,.，]+\s*[）)]。\s*3\.\s*安装完成后，乙方支付剩余\s*[\d.]+\s*%[（(]\s*[¥￥]?\s*[\d,.，]+\s*[）)]，至此合同价款结清。/;
  function replaceText(regex,value){
   const m=regex.exec(p.textContent);if(!m)throw Error('付款条款包含自定义内容，无法安全转换');
   const walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),nodes=[];let n,pos=0;
