@@ -204,8 +204,8 @@ function standalone(src){
  const pages=paginate(src,{includeBlankSignature:true}).map(p=>p.outerHTML).join('');
  return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>木地板订货合同</title><style>'+CSS+'body{margin:0;background:#f1f1f1}@page{size:A4 portrait;margin:0}</style></head><body class="v494-standalone">'+onlineView(src,{includeBlankSignature:true}).outerHTML+'<div class="v492-print-pages">'+pages+'</div></body></html>';
 }
-async function pdf(src){
- const pages=paginate(src);
+async function pdf(src,{includeBlankSignature=false}={}){
+ const pages=paginate(src,{includeBlankSignature});
  const doc=new window.jspdf.jsPDF({orientation:'p',unit:'mm',format:'a4',compress:true});
  for(let i=0;i<pages.length;i++){
   const host=document.createElement('div');host.style.cssText='position:fixed;left:-15000px;top:0;width:210mm;pointer-events:none;z-index:-9999;background:#fff';
