@@ -1,4 +1,4 @@
-/* V505: app-level edge swipe, no browser history manipulation. */
+/* V506: one-level back with interactive slide and safe cancellation. */
 (function(){
  'use strict';
  if(window.muyeSwipeBackV505)return;
@@ -17,6 +17,17 @@
   const y=positions.get(id)||0;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{if(page()===id)window.scrollTo({top:y,left:0,behavior:'instant'})}));
  }
+ // Both the header back button and the gesture use the same source-aware return.
+ const originalSend=window.sendOrderContract,originalReturn=window.returnFromOrderContract;
+ if(typeof originalSend==='function')window.sendOrderContract=function(){
+  window.muyeOrderDetailV404?.clearContractOrigin?.();return originalSend.apply(this,arguments);
+ };
+ if(typeof originalReturn==='function')window.returnFromOrderContract=function(){
+  const id=window.currentContractOrderId;
+  const result=originalReturn.apply(this,arguments);
+  if(result!==false&&id!=null)window.muyeOrderDetailV404?.resumeContractOrigin?.(id);
+  return result;
+ };
  function route(){
   if(visible(get('uiPickerMask')))return {id:'picker',back:()=>window.closeUiPicker()};
   // Do not implicitly cancel a form or close an unknown modal.
@@ -70,10 +81,47 @@
   }
   return true;
  }
- let gesture=null;
- const reset=()=>{gesture=null};
+ // Animate only the current view; never recreate forms or change browser history.
+ const style=document.createElement('style');style.textContent='html.muye-swipe-active{overflow-x:clip!important} .muye-swipe-surface{will-change:translate;box-shadow:-12px 0 24px #0002!important}';document.head.append(style);
+ const reduced=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ const surface=id=>id==='orderDetail'?get('muyeOrderDetailV404')?.querySelector('.m404-shell'):id==='picker'?get('uiPickerMask')?.querySelector('.ui-picker-sheet'):id==='introResult'?get('productIntroResult'):id==='compareResult'?get('productCompareResult'):get(id)?.querySelector('.modal-sheet,.mr-dialog')||get(id);
+ let gesture=null,animation=null;
+ function cleanup(g){
+  if(!g?.el)return;
+  g.el.style.translate=g.oldTranslate;g.el.style.transition=g.oldTransition;
+  g.el.classList.remove('muye-swipe-surface');document.documentElement.classList.remove('muye-swipe-active');g.el=null;
+ }
+ function paint(g,dx){
+  if(reduced())return;
+  if(!g.el){
+   const el=surface(g.route);if(!el||!visible(el))return;
+   g.el=el;g.oldTranslate=el.style.translate;g.oldTransition=el.style.transition;
+   el.style.transition='none';el.classList.add('muye-swipe-surface');document.documentElement.classList.add('muye-swipe-active');
+  }
+  g.offset=Math.min(window.innerWidth,Math.max(0,dx));g.el.style.translate=g.offset+'px 0px';
+ }
+ function finish(g,commit,back){
+  if(!g)return;
+  if(!g.el||reduced()){cleanup(g);if(commit)back();return}
+  const el=g.el;animation=g;
+  let completed=false;
+  const done=()=>{
+   if(completed)return;completed=true;clearTimeout(g.timer);
+   el.removeEventListener('transitionend',onEnd);
+   // Navigation happens while the outgoing view is offscreen.
+   try{if(commit&&route()?.id===g.route)back()}catch(err){console.warn('手势返回失败',err)}
+   finally{cleanup(g);if(animation===g)animation=null}
+  };
+  const onEnd=e=>{if(e.target===el&&e.propertyName==='translate')done()};
+  el.addEventListener('transitionend',onEnd);g.timer=setTimeout(done,260);
+  el.style.transition='translate 210ms cubic-bezier(.2,.75,.25,1)';
+  el.style.translate=(commit?window.innerWidth:0)+'px 0px';
+ }
+ const reset=()=>{const g=gesture;gesture=null;if(g)finish(g,false)};
+
  function start(e){
-  reset();if(e.touches.length!==1||e.defaultPrevented)return;
+  if(animation)return;
+  reset();if(animation||e.touches.length!==1||e.defaultPrevented)return;
   const t=e.touches[0],width=window.innerWidth;
   // Leave the first few pixels to iOS/Safari's native edge navigation.
   if(t.clientX<8||t.clientX>Math.min(34,width*.12)||!safeTarget(e.target))return;
@@ -91,18 +139,18 @@
    gesture.axis='x';
   }
   if(Math.abs(dy)>55||dx<0){reset();return}
-  if(e.cancelable)e.preventDefault();else reset();
+  if(e.cancelable){e.preventDefault();paint(gesture,dx)}else reset();
  }
  function end(e){
   if(!gesture)return;
-  const g=gesture;reset();
-  if(e.touches.length||!g.axis||performance.now()-g.at>1200)return;
-  const t=[...e.changedTouches].find(t=>t.identifier===g.id);if(!t)return;
+  const g=gesture;gesture=null;
+  if(e.touches.length||!g.axis||performance.now()-g.at>2000){finish(g,false);return}
+  const t=[...e.changedTouches].find(t=>t.identifier===g.id);if(!t){finish(g,false);return}
   const dx=t.clientX-g.x,dy=t.clientY-g.y;
-  if(dx<75||Math.abs(dy)>55||dx<Math.abs(dy)*1.8)return;
-  const r=route();if(!r||r.id!==g.route)return;
+  const r=route();
+  if(dx<75||Math.abs(dy)>55||dx<Math.abs(dy)*1.8||!r||r.id!==g.route){finish(g,false);return}
   if(e.cancelable)e.preventDefault();
-  try{r.back()}catch(err){console.warn('手势返回失败',err)}
+  finish(g,true,r.back);
  }
  document.addEventListener('touchstart',start,{capture:true,passive:true});
  document.addEventListener('touchmove',move,{capture:true,passive:false});
@@ -110,5 +158,5 @@
  document.addEventListener('touchcancel',reset,{capture:true,passive:true});
  window.addEventListener('blur',reset);
  document.addEventListener('visibilitychange',reset);
- window.muyeSwipeBackV505={status:()=>({page:page(),target:route()?.id||null,version:505})};
+ window.muyeSwipeBackV505={status:()=>({page:page(),target:route()?.id||null,version:506,animating:!!animation,dragging:!!gesture?.el})};
 })();
