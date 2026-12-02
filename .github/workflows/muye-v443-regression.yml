@@ -71,5 +71,7 @@ jobs:
         run: node tests/order-contract-buyer-name-v489.cjs
       - name: Verify V490 order-owned contract data and revision safety
         run: node tests/order-contract-sync-v490.cjs
+      - name: Verify V491 fixed-size readable contract PDF and print layout
+        run: node tests/contract-pdf-readability-v491.cjs
       - name: Diagnose production HTML delivery and cache headers (read only)
         run: node tests/production-delivery-diagnostic-v458.cjs
