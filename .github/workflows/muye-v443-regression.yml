@@ -69,5 +69,7 @@ jobs:
         run: node tests/order-edit-cost-fold-v488.cjs
       - name: Verify V489 contract buyer names appear in order table and sync only missing customer names
         run: node tests/order-contract-buyer-name-v489.cjs
+      - name: Verify V490 order-owned contract data and revision safety
+        run: node tests/order-contract-sync-v490.cjs
       - name: Diagnose production HTML delivery and cache headers (read only)
         run: node tests/production-delivery-diagnostic-v458.cjs
