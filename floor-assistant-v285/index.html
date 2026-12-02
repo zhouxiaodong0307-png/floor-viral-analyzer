@@ -11564,7 +11564,7 @@ window.openContractPaymentPickerV502=function(){
   if(!p||!btn)return;
   select.id='contractPaymentMode';select.innerHTML='<option value="normal">定金 + 余款</option><option value="staged">分阶段付款</option>';
   select.value=modeOfPaymentV502(p);select._uiSelectBtn=btn;
-  select.addEventListener('change',()=>switchContractPaymentV502(select.value));
+  select.addEventListener('change',()=>{try{switchContractPaymentV502(select.value)}finally{btn.textContent='付款方式转换'}});
   openUiPicker(select);$('uiPickerTitle').textContent='付款安排';
  }catch(e){alert('无法识别当前合同付款方式，请先重新打开合同。')}
 };
