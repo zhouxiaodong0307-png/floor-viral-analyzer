@@ -57,9 +57,9 @@ function dataFromCurrentInputs(){
  // These are quantity fields, not price/cost fields; never expose internal financial data.
  const skirt=nonNegative(q('#skirt')?.value),batten=nonNegative(q('#batten')?.value);
  // Reflect the current user-controlled loss slider; do not change it or the quote calculation.
- const lossValue=nonNegative(q('#measureLoss')?.value);
+ const noLoss=q('#installMethod')?.value==='不计算损耗',lossValue=noLoss?0:nonNegative(q('#measureLoss')?.value);
  return {id:null,createdAt:null,source,customer,address,date:today(),
-  lossPercent:lossValue,
+  lossPercent:lossValue,...(noLoss?{noLoss:true}:{}),
   skirtQty:skirt!==null&&skirt>0?skirt:null,
   battenQty:batten!==null&&batten>0?batten:null,
   // No default extras or notes. Unfilled/nonexistent values are omitted from the client sheet.
@@ -78,7 +78,7 @@ function lossSummary(d,t){
  if(percent===null||!(t.combined>0))return null;
  // Existing quote's loss slider applies to the entire measured area, including stairs.
  const area=t.combined*percent/100;
- return {percent,area,total:t.combined*(1+percent/100)};
+ return {percent,area,total:t.combined*(1+percent/100),noLoss:d.noLoss===true};
 }
 function optionalRows(d,t){
  const list=[];
@@ -131,7 +131,7 @@ function buildMarkup(d){
  (meta.length?'<div class="mr-meta">'+meta.join('')+'</div>':'')+
  '<h2>'+(multipleFloors?'01 · 各楼层面积':'01 · 房间面积明细')+'</h2><table class="mr-table"><thead><tr><th>区域</th><th>尺寸（cm）</th><th class="mr-right">实测面积</th></tr></thead><tbody>'+body.join('')+'</tbody></table>'+
  '<div class="mr-grand"><span>'+areaName+'</span><b>'+fmt(t.combined)+' ㎡'+'</b></div>'+
- (loss?'<div class="mr-loss"><span>'+'含'+esc(loss.percent)+'%损耗预估面积</span><b>'+fmtWholePreparation(loss.total)+' ㎡</b></div>':'')+
+ (loss?'<div class="mr-loss"><span>'+(loss.noLoss?'不计算损耗 · 计价面积':'含'+esc(loss.percent)+'%损耗预估面积')+'</span><b>'+(loss.noLoss?fmt(loss.total):fmtWholePreparation(loss.total))+' ㎡</b></div>':'')+
  (optional.length?'<h2>02 · 其他项目汇总</h2><div class="mr-extras">'+rows+'</div>':'')+
  (d.notes?.trim()?'<h2>03 · 现场施工说明</h2><p class="mr-notes">'+esc(d.notes.trim())+'</p>':'')+
  '<footer class="mr-foot">'+unmeasured+caution+'<p>本单为现场测量初稿，实测面积不含备料损耗，最终施工及计价数量以双方确认方案为准。</p></footer></article>';
@@ -230,8 +230,8 @@ function renderReportImage(d=current){
  y+=100;
  if(loss){
   rect(L,y,CW,73,'#fafafa',10);
-  text('含'+loss.percent+'%损耗预估面积',L+20,y+21,24);
-  text(fmtWholePreparation(loss.total)+' ㎡',R-20,y+13,33,true,'#111','right');
+  text(loss.noLoss?'不计算损耗 · 计价面积':'含'+loss.percent+'%损耗预估面积',L+20,y+21,24);
+  text((loss.noLoss?fmt(loss.total):fmtWholePreparation(loss.total))+' ㎡',R-20,y+13,33,true,'#111','right');
   y+=88;
  }
  const extras=optionalRows(d,t);
@@ -323,7 +323,7 @@ function shareText(){
   for(const x of list)rows.push(reportRowName(x,floor)+' '+(x.pending?'尺寸待补充（'+x.expr+'）':x.expr+' · '+fmt(x.area)+'㎡'));
  }
  rows.push('木地板实测总面积：'+fmt(t.combined)+'㎡');
- if(loss)rows.push('含'+loss.percent+'%损耗预估面积：'+fmtWholePreparation(loss.total)+'㎡');
+ if(loss)rows.push((loss.noLoss?'不计算损耗 · 计价面积：':'含'+loss.percent+'%损耗预估面积：')+(loss.noLoss?fmt(loss.total):fmtWholePreparation(loss.total))+'㎡');
  if(pending.length)rows.push('注：待补充区域未计入实测面积，本单仅供现场初步核对。');
  for(const x of optionalRows(current,t))rows.push(x[0]+'：'+x[1]);
  rows.push('实测面积不含备料损耗，最终施工及计价以双方确认方案为准。');
