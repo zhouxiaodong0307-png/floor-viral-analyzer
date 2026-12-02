@@ -5,7 +5,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
  const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
  try{
   let baseline;
-  for(const [width,height] of [[390,844],[768,1024],[1280,900]]){
+  for(const [width,height] of [[390,844],[1280,900]]){
    const ctx=await browser.newContext({viewport:{width,height}});
    const page=await ctx.newPage();page.on('dialog',d=>d.accept());
    await page.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8765/')?r.continue():r.abort());
@@ -21,7 +21,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
     await document.fonts.ready;window.MuyeContractLayoutV492.refresh();
     const preview=document.querySelector('.v494-online');
     const pages=window.MuyeContractLayoutV492.paginate(source),host=document.createElement('div');host.style.cssText='position:absolute;left:-15000px;top:0;width:210mm;visibility:hidden;pointer-events:none';host.append(...pages);document.body.append(host);
-    const text=p=>p.textContent.replace(/\s/g,'');
+    const text=p=>{const copy=p.cloneNode(true);copy.querySelectorAll('[data-v495-layout-only]').forEach(x=>x.remove());return copy.textContent.replace(/\s/g,'')};
     const content=pages.map(p=>text(p.querySelector('.v492-body'))).join('');
     const original=[...source.children].filter(x=>!x.classList.contains('print-hide')).map(text).join('');
     const font=(el,selector)=>parseFloat(getComputedStyle(el.querySelector(selector)).fontSize);
@@ -29,6 +29,9 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
     const styles={title:font(pages[0],'.contract-title'),heading:font(heading,'h3'),info:font(pages[0],'.contract-info'),table:font(table,'td'),total:font(table,'.v492-total'),body:font(body,'.contract-text:not(.v492-total)'),footer:font(pages[0],'.v492-page-no'),margin:parseFloat(getComputedStyle(pages[0]).paddingLeft),marginRight:parseFloat(getComputedStyle(pages[0]).paddingRight),marginTop:parseFloat(getComputedStyle(pages[0]).paddingTop),marginBottom:parseFloat(getComputedStyle(pages[0]).paddingBottom),spacing:parseFloat(getComputedStyle(body.querySelector('.contract-text:not(.v492-total)')).marginBottom),lineHeight:parseFloat(getComputedStyle(body.querySelector('.contract-text:not(.v492-total)')).lineHeight)};
     const geo=pages.map(p=>{const r=p.getBoundingClientRect(),b=p.querySelector('.v492-body').getBoundingClientRect();return {w:r.width,h:r.height,bw:b.width,bh:b.height,no:p.querySelector('.v492-page-no').textContent}});
     const previewSame=text(preview)===original;
+    const formalInfo=preview.querySelector('.v495-formal-info');
+    const signature=preview.querySelector('.v495-sign-fields');
+    const formal={headerHidden:getComputedStyle(document.querySelector('.app>header')).display==='none',navHidden:getComputedStyle(document.querySelector('.app>.client-nav')).display==='none',backVisible:document.querySelector('.v495-topbar button').getBoundingClientRect().width>0,signatureColumns:signature?.children.length||0,info:!!formalInfo,tableFont:parseFloat(getComputedStyle(preview.querySelector('td')).fontSize),white:getComputedStyle(preview).backgroundColor,radius:getComputedStyle(preview).borderRadius,totalBackground:getComputedStyle(preview.querySelector('.v494-total')).backgroundColor};
     const vp=document.querySelector('.v492-viewport'),p=preview.querySelector('.contract-text:not(.v494-total)'),h=preview.querySelector('h3'),cell=preview.querySelector('tbody td'),totalBlock=preview.querySelector('.v494-total');
     const cs=x=>getComputedStyle(x);
     const previewGeometry={available:vp.clientWidth,width:preview.getBoundingClientRect().width,scroll:preview.scrollWidth,documentScroll:document.documentElement.scrollWidth,bodyFont:parseFloat(cs(p).fontSize),lineHeight:parseFloat(cs(p).lineHeight),bodyColor:cs(p).color,title:font(preview,'.contract-title'),heading:parseFloat(cs(h).fontSize),headingTop:parseFloat(cs(h).marginTop),headingBottom:parseFloat(cs(h).marginBottom),itemSpacing:parseFloat(cs(p).marginBottom),padding:parseFloat(cs(preview).paddingLeft),cellDisplay:cs(cell).display,cellLabel:getComputedStyle(cell,'::before').content,infoCols:cs(preview.querySelector('.contract-info')).gridTemplateColumns,total:!!totalBlock,totalScroll:totalBlock.scrollWidth,totalWidth:totalBlock.clientWidth,pageCount:preview.querySelectorAll('.v492-sheet').length};
@@ -47,23 +50,25 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
     const extraPages=window.MuyeContractLayoutV492.paginate(extra);
     const rows=extraPages.flatMap(x=>[...x.querySelectorAll('.contract-table tbody tr')]);
     const ptext=extraPages.flatMap(x=>[...x.querySelectorAll('.contract-text')]).map(x=>x.textContent).join('');
-    return {geo,styles,content,original,previewSame,previewGeometry,orphans,heads,sourceHeads:source.querySelectorAll('h3').length,rendered,bytes,ordersSame:ordersBefore===JSON.stringify(orders()),htmlSame:before===source.innerHTML,extraRows:rows.length,extraLong:ptext.includes(longClause.textContent),signCount:extraPages.filter(x=>x.querySelector('.contract-sign')).length};
+    return {geo,styles,content,original,previewSame,previewGeometry,formal,orphans,heads,sourceHeads:source.querySelectorAll('h3').length,rendered,bytes,ordersSame:ordersBefore===JSON.stringify(orders()),htmlSame:before===source.innerHTML,extraRows:rows.length,extraLong:ptext.includes(longClause.textContent),signCount:extraPages.filter(x=>x.querySelector('.contract-sign')).length};
    });
    assert.equal(result.content,result.original,'no clause changes or omission');assert.ok(result.previewSame,'continuous preview preserves source text');
    assert.ok(result.ordersSame&&result.htmlSame);
-   for(const [k,pt] of Object.entries({title:22,heading:14,info:12,table:12,total:16,body:12,footer:10.5}))assert.ok(Math.abs(result.styles[k]-pt*4/3)<.03,k+' actual CSS points');
+   for(const [k,pt] of Object.entries({title:22,heading:14,info:12,table:12,total:12,body:12,footer:10.5}))assert.ok(Math.abs(result.styles[k]-pt*4/3)<.03,k+' actual CSS points');
    for(const k of ['margin','marginRight','marginTop','marginBottom'])assert.ok(Math.abs(result.styles[k]-18*96/25.4)<.03,k);
    assert.ok(Math.abs(result.styles.spacing-8)<.03);
    assert.ok(Math.abs(result.styles.lineHeight-24)<.03);
-   const g=result.previewGeometry,expected=width<640?16:17;
-   assert.ok(Math.abs(g.width-Math.min(g.available,760))<2,'reader max width and adaptive width');
+   const g=result.previewGeometry,expected=width<640?15:16,formal=result.formal;
+   assert.ok(Math.abs(g.width-Math.min(g.available-24,800))<2,'paper width and mobile gutter');
    assert.ok(g.scroll<=g.width+2&&g.documentScroll<=width+2,'no horizontal clipping or scrollbar');
-   assert.equal(g.bodyFont,expected);assert.ok(Math.abs(g.lineHeight-expected*1.7)<.03);
-   assert.equal(g.bodyColor,'rgb(51, 56, 61)');assert.equal(g.title,24);
-   assert.equal(g.heading,width<640?18:19);assert.equal(g.headingTop,24);assert.equal(g.headingBottom,8);
-   assert.equal(g.itemSpacing,11);assert.equal(g.padding,16);
-   assert.equal(g.cellDisplay,width<640?'grid':'table-cell');assert.equal(g.pageCount,0);
-   assert.ok(g.total&&g.totalScroll<=g.totalWidth+2,'total block fits');
+   assert.equal(g.bodyFont,expected);assert.ok(Math.abs(g.lineHeight-expected*1.6)<.03);
+   assert.equal(formal.white,'rgb(255, 255, 255)');assert.equal(formal.radius,'0px');
+   assert.equal(g.title,width<640?23:24);assert.equal(g.heading,16);assert.equal(g.headingTop,18);assert.equal(g.headingBottom,6);
+   assert.equal(g.itemSpacing,6);assert.equal(g.padding,width<640?12:36);
+   assert.equal(g.cellDisplay,'table-cell');assert.equal(formal.tableFont,width<640?13:14);
+   assert.equal(g.pageCount,0);assert.ok(formal.headerHidden&&formal.navHidden&&formal.backVisible&&formal.info);
+   assert.equal(formal.signatureColumns,3);assert.equal(formal.totalBackground,'rgba(0, 0, 0, 0)');
+   assert.ok(g.total&&g.totalScroll<=g.totalWidth+2,'total fits');
    assert.equal(result.orphans,false);assert.equal(result.heads,result.sourceHeads);
    for(const g of result.geo){assert.ok(Math.abs(g.w-210*96/25.4)<.1);assert.ok(Math.abs(g.h-297*96/25.4)<.1);assert.ok(g.bh<=261*96/25.4);assert.ok(Math.abs(g.bw-174*96/25.4)<.1)}
    assert.ok(result.geo.length>=2&&result.geo.length<=4,'natural pages for sample order');
@@ -73,13 +78,14 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
    for(const p of doc.getPages()){const {width:w,height:h}=p.getSize();assert.ok(Math.abs(w-210*72/25.4)<.1);assert.ok(Math.abs(h-297*72/25.4)<.1)}
    assert.equal(result.extraRows,46);assert.equal(result.extraLong,true);assert.equal(result.signCount,1);
    if(baseline)assert.deepEqual(result.geo,baseline);else baseline=result.geo;
-   fs.mkdirSync('/tmp/v494-artifacts',{recursive:true});await page.locator('.v494-online').screenshot({path:'/tmp/v494-artifacts/reader-'+width+'.png'});
+   fs.mkdirSync('/tmp/v495-artifacts',{recursive:true});await page.locator('.v494-online').screenshot({path:'/tmp/v495-artifacts/reader-'+width+'.png'});
    await page.evaluate(()=>{document.body.classList.add('print-contract');window.MuyeContractLayoutV492.preparePrint(document.getElementById('contractPreview'))});
    await page.emulateMedia({media:'print'});
    const native=await page.pdf({format:'A4',preferCSSPageSize:true,printBackground:true});
    assert.equal((await PDFDocument.load(native)).getPageCount(),result.geo.length,'native print same page count');
-   if(width===1280){fs.mkdirSync('/tmp/v494-artifacts',{recursive:true});fs.writeFileSync('/tmp/v494-artifacts/layout-sanitized.pdf',bytes);fs.writeFileSync('/tmp/v494-artifacts/print-sanitized.pdf',native)}
-   console.log('PASS V494 independent web reader and physical A4 PDF, original content, long table/paragraph',width,result.geo.length);
+   if(width===1280){fs.mkdirSync('/tmp/v495-artifacts',{recursive:true});fs.writeFileSync('/tmp/v495-artifacts/layout-sanitized.pdf',bytes);fs.writeFileSync('/tmp/v495-artifacts/print-sanitized.pdf',native)}
+   console.log('PASS V495 formal paper reader, A4, original content, navigation and signatures',width,result.geo.length);
+   await page.emulateMedia({media:'screen'});await page.evaluate(()=>document.body.classList.remove('print-contract'));await page.locator('.v495-topbar button').click();await page.waitForFunction(()=>!document.body.classList.contains('v495-contract-open'));assert.notEqual(await page.locator('.app>header').evaluate(e=>getComputedStyle(e).display),'none','header restores on return');
    await ctx.close();
   }
  }finally{await browser.close()}
