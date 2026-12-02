@@ -8,7 +8,7 @@
  root.id='muyeOrderDetailV404';root.className='muye404-root';root.setAttribute('aria-hidden','true');
  root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','订单详情');
  document.body.appendChild(root);
- let originalFocus=null;
+ let originalFocus=null,contractOrigin=null;
  const E=x=>typeof escHtml==='function'?escHtml(String(x==null?'':x)):String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const N=x=>Number.isFinite(Number(x))?Number(x):0;
  const M=x=>money(N(x));
@@ -184,6 +184,16 @@
   document.querySelectorAll('.order-entry').forEach(el=>el.classList.remove('is-expanded'));
   render(true);
  }
+ function resumeDetail(origin){
+  if(!origin||!orders().some(o=>String(o.id)===origin.id))return false;
+  open(origin.id);state.tab=origin.tab;state.expandedFloors=new Set(origin.expanded);render(false);
+  const scroller=root.querySelector('.m404-scroll');if(scroller)scroller.scrollTop=origin.scroll;
+  return true;
+ }
+ function resumeContractOrigin(id){
+  const origin=contractOrigin;contractOrigin=null;
+  return origin?.id===String(id)?resumeDetail(origin):false;
+ }
  function close(){closeProfitEditor();state.id=null;state.menu=false;root.classList.remove('visible');root.setAttribute('aria-hidden','true');document.body.classList.remove('m404-detail-open');root.innerHTML='';if(originalFocus&&originalFocus.isConnected&&typeof originalFocus.focus==='function'){try{originalFocus.focus({preventScroll:true})}catch(e){}}}
  function focusOrderField(target,index){
   const found=order();if(!found)return;
@@ -219,7 +229,12 @@
    else if(action==='editfocus')focusOrderField(target,index);
    else if(action==='edit')openOrderEdit(id);
    else if(action==='pay'&&calcOrderReceivable(order())>.005)recordPayment(id);
-   else if(action==='contract'){close();sendOrderContract(id);}
+   else if(action==='contract'){
+    const origin={id:String(id),tab:state.tab,expanded:[...state.expandedFloors],scroll:root.querySelector('.m404-scroll')?.scrollTop||0};
+    close();sendOrderContract(id);
+    if(!document.getElementById('contractDoc')?.classList.contains('hide')&&String(window.currentContractOrderId)===origin.id)contractOrigin=origin;
+    else resumeDetail(origin);
+   }
    else if(action==='settlement')openSettlementList(id);
    else if(action==='settle')settleOrder(id);
    else if(action==='reopen')reopenOrder(id);
@@ -243,6 +258,6 @@
  window.toggleOrderRowDetail=function(id){if(!document.getElementById('muyeOrderDetailV404'))return oldToggle.call(this,id);open(id);};
  const oldRender=window.renderOrders;
  window.renderOrders=function(){const ret=oldRender.apply(this,arguments);if(state.id)render(false);return ret;};
- window.muyeOrderDetailV404={open,close,refresh:()=>state.id&&render(false),getStatus:()=>({opened:!!state.id,tab:state.tab,id:state.id}),profitManual:manualProfit};
+ window.muyeOrderDetailV404={open,close,refresh:()=>state.id&&render(false),getStatus:()=>({opened:!!state.id,tab:state.tab,id:state.id}),profitManual:manualProfit,resumeContractOrigin,clearContractOrigin:()=>{contractOrigin=null}};
  window.muyeOrderDetailV404Ready=true;
 })();
