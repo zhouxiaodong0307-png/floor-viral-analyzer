@@ -1,4 +1,4 @@
-/* V507: retained back stack, lightweight swipe and no blank underlay. */
+/* V508: continuous backdrop compositing during order detail swipe. */
 (function(){
  'use strict';
  if(window.muyeSwipeBackV505)return;
@@ -90,13 +90,14 @@
   return true;
  }
  // Animate only the current view; never recreate forms or change browser history.
- const style=document.createElement('style');style.textContent='html.muye-swipe-active{overflow-x:clip!important} .muye-swipe-surface{will-change:translate} #muyeOrderDetailV404.muye-contract-underlay{display:flex;pointer-events:none;z-index:2000} #contractDoc.muye-swipe-front{position:relative;z-index:2001;background:#f1f1f1!important} #muyeOrderDetailV404.muye-contract-underlay .m404-backdrop{background:#f6f7f9}';document.head.append(style);
+ const style=document.createElement('style');style.textContent='html.muye-swipe-active{overflow-x:clip!important} .muye-swipe-surface{will-change:translate} #muyeOrderDetailV404.muye-contract-underlay{display:flex;pointer-events:none;z-index:2000} #contractDoc.muye-swipe-front{position:relative;z-index:2001;background:#f1f1f1!important}';document.head.append(style);
  const reduced=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  const surface=id=>id==='orderDetail'?get('muyeOrderDetailV404')?.querySelector('.m404-shell'):id==='picker'?get('uiPickerMask')?.querySelector('.ui-picker-sheet'):id==='introResult'?get('productIntroResult'):id==='compareResult'?get('productCompareResult'):get(id)?.querySelector('.modal-sheet,.mr-dialog')||get(id);
  let gesture=null,animation=null;
  function cleanup(g){
   if(!g?.el)return;
   g.el.style.translate=g.oldTranslate;g.el.style.transition=g.oldTransition;
+  if(g.scrim){g.scrim.style.opacity=g.oldScrimOpacity;g.scrim.style.transition=g.oldScrimTransition}
   g.el.classList.remove('muye-swipe-surface','muye-swipe-front');if(g.underlay)window.muyeOrderDetailV404?.showContractUnderlay(false);document.documentElement.classList.remove('muye-swipe-active');g.el=null;
  }
  function paint(g,dx){
@@ -105,9 +106,10 @@
    const el=surface(g.route);if(!el||!visible(el))return;
    g.el=el;g.oldTranslate=el.style.translate;g.oldTransition=el.style.transition;
    el.style.transition='none';el.classList.add('muye-swipe-surface');document.documentElement.classList.add('muye-swipe-active');
+   if(g.route==='orderDetail'){g.scrim=get('muyeOrderDetailV404')?.querySelector('.m404-backdrop');if(g.scrim){g.oldScrimOpacity=g.scrim.style.opacity;g.oldScrimTransition=g.scrim.style.transition;g.scrim.style.transition='none'}}
    if(g.route==='contractDoc'&&window.muyeOrderDetailV404?.hasContractOrigin(window.currentContractOrderId)){g.underlay=true;el.classList.add('muye-swipe-front');window.muyeOrderDetailV404.showContractUnderlay(true)}
   }
-  g.offset=Math.min(window.innerWidth,Math.max(0,dx));g.el.style.translate=g.offset+'px 0px';
+  g.offset=Math.min(window.innerWidth,Math.max(0,dx));g.el.style.translate=g.offset+'px 0px';if(g.scrim)g.scrim.style.opacity=String(Math.max(0,1-g.offset/window.innerWidth));
  }
  function finish(g,commit,back){
   if(!g)return;
@@ -126,6 +128,7 @@
   const duration=Math.max(75,Math.min(135,Math.round(distance/window.innerWidth*150)));
   el.addEventListener('transitionend',onEnd);g.timer=setTimeout(done,duration+35);
   el.style.transition='translate '+duration+'ms cubic-bezier(.2,.75,.25,1)';
+  if(g.scrim){g.scrim.style.transition='opacity '+duration+'ms cubic-bezier(.2,.75,.25,1)';g.scrim.style.opacity=commit?'0':'1'}
   el.style.translate=(commit?window.innerWidth:0)+'px 0px';
  }
  const reset=()=>{const g=gesture;gesture=null;if(g)finish(g,false)};
@@ -169,5 +172,5 @@
  document.addEventListener('touchcancel',reset,{capture:true,passive:true});
  window.addEventListener('blur',reset);
  document.addEventListener('visibilitychange',reset);
- window.muyeSwipeBackV505={status:()=>({page:page(),target:route()?.id||null,version:507,animating:!!animation,dragging:!!gesture?.el})};
+ window.muyeSwipeBackV505={status:()=>({page:page(),target:route()?.id||null,version:508,animating:!!animation,dragging:!!gesture?.el})};
 })();
