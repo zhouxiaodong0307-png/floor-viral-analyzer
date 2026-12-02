@@ -22,6 +22,7 @@ const assert=require('node:assert/strict');
    if(kind==='multi'){fire('touchmove',[m,touch(120,220,2)],[m]);}
    else fire('touchmove',[m],[m]);
    const moved=document.querySelector('.muye-swipe-surface')?.style.translate||'';
+   if(kind==='scrim'){const b=document.querySelector('#muyeOrderDetailV404 .m404-backdrop');if(!b||!(Number(b.style.opacity)<1&&Number(b.style.opacity)>0))throw Error('backdrop does not track gesture');if(innerWidth<690&&getComputedStyle(b).backgroundColor!=='rgba(0, 0, 0, 0)')throw Error('phone list dimmed during swipe')}
    if(kind==='underlay'){const under=document.getElementById('muyeOrderDetailV404');if(!under.classList.contains('muye-contract-underlay')||getComputedStyle(under).display==='none')throw Error('previous detail not revealed')}
    if(kind==='cancel'){fire('touchcancel',[],[m]);return moved}
    const end=touch(x+dx,200+dy);
@@ -58,7 +59,11 @@ const assert=require('node:assert/strict');
    const o={id:949505,cust:'测试',date:'2026/12/02',status:'进行中',orderMode:'auto',entrySource:'quote',pricingMode:'quote_bill_area',products:[{species:'测试',spec:'400x50',area:40,billArea:40,price:250,subtotal:10000}],area:40,billArea:40,price:250,salesItems:[],sales:10000,total:10000,finalAmount:10000,depositRate:50,paymentMode:'normal',paid:0,cost:0,contractTermsVersion:485};
    localStorage.setItem(KEY,JSON.stringify([o]));enterBusinessMode();muyeOrderDetailV404.open(o.id);
  });
- assert.equal((await status()).target,'orderDetail');await swipe();assert.equal((await status()).page,'orders');assert.equal((await status()).target,null);
+ assert.equal((await status()).target,'orderDetail');
+ const backdrop=()=>p.locator('#muyeOrderDetailV404 .m404-backdrop').evaluate(el=>({background:getComputedStyle(el).backgroundColor,opacity:el.style.opacity,transition:el.style.transition}));
+ const before=await backdrop();if(width<690)assert.equal(before.background,'rgba(0, 0, 0, 0)','phone full screen has no dark overlay');
+ await swipe('body',20,45,2,'scrim');assert.equal((await status()).target,'orderDetail');assert.deepEqual(await backdrop(),before,'cancel restores backdrop');
+ await swipe('body',20,110,5,'scrim');assert.equal((await status()).page,'orders');assert.equal((await status()).target,null);
  await p.evaluate(()=>openOrderEdit(949505));assert.equal((await status()).target,null);
  await swipe();assert.ok(await p.evaluate(()=>!$('orderEditModal').classList.contains('hide')));await p.evaluate(()=>closeOrderEdit());
  await p.evaluate(()=>sendOrderContract(949505));assert.equal((await status()).target,'contractDoc');await swipe();assert.equal((await status()).page,'orders');assert.equal((await status()).target,null,'direct list entry returns to list');
@@ -79,7 +84,7 @@ const assert=require('node:assert/strict');
  assert.ok(await p.evaluate(()=>window.__detailNode===document.querySelector('#muyeOrderDetailV404 .m404-shell')),'unchanged detail DOM retained');
  assert.ok(await p.evaluate(()=>!document.getElementById('muyeOrderDetailV404').classList.contains('muye-contract-underlay')),'underlay cleaned');
  await p.locator('#muyeOrderDetailV404 [data-m404="contract"]').click();await p.locator('.v495-topbar button').click();assert.equal((await status()).target,'orderDetail','button returns to same detail');
- await swipe();assert.equal((await status()).target,null,'second gesture returns to list');
+ await swipe('body',20,110,5,'scrim');assert.equal((await status()).target,null,'second gesture returns to list');
  assert.equal(await p.evaluate(()=>orders()[0].paid),0);
  // Real touch events on Chromium via CDP, not only synthetic classification.
  await p.evaluate(()=>{show('quoteDoc');window.scrollTo(0,0);document.activeElement?.blur()});
@@ -88,7 +93,7 @@ const assert=require('node:assert/strict');
  for(const x of [40,65,95,130])await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:203}]});
  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
  await p.waitForFunction(()=>muyeSwipeBackV505.status().page==='quote');
- console.log('PASS V507',width,'edge touch / root / vertical / forms / modal / order / contract / scroll / input / native Chromium touch');
+ console.log('PASS V508',width,'edge touch / root / vertical / forms / modal / order / contract / scroll / input / native Chromium touch');
  await ctx.close();
  }
  }finally{await browser.close()}
