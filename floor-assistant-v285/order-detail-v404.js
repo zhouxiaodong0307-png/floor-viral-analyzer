@@ -189,7 +189,7 @@
   if(suspended&&state.id===origin.id&&root.querySelector('.m404-shell')){
    suspended=false;root.inert=false;root.classList.remove('muye-contract-underlay');root.classList.add('visible');root.setAttribute('aria-hidden','false');document.body.classList.add('m404-detail-open');
    // The original detail remains mounted; update only if order data changed.
-   if(detailDirty){detailDirty=false;render(false)}
+   if(detailDirty&&JSON.stringify(order())!==origin.orderJson)render(false);detailDirty=false;
   }else{
    open(origin.id);state.tab=origin.tab;state.expandedFloors=new Set(origin.expanded);render(false);
   }
@@ -236,7 +236,7 @@
    else if(action==='edit')openOrderEdit(id);
    else if(action==='pay'&&calcOrderReceivable(order())>.005)recordPayment(id);
    else if(action==='contract'){
-    const origin={id:String(id),tab:state.tab,expanded:[...state.expandedFloors],scroll:root.querySelector('.m404-scroll')?.scrollTop||0};
+    const origin={id:String(id),tab:state.tab,expanded:[...state.expandedFloors],scroll:root.querySelector('.m404-scroll')?.scrollTop||0,orderJson:JSON.stringify(found)};
     suspended=true;root.inert=true;root.classList.remove('visible');root.setAttribute('aria-hidden','true');document.body.classList.remove('m404-detail-open');
     sendOrderContract(id);
     if(!document.getElementById('contractDoc')?.classList.contains('hide')&&String(window.currentContractOrderId)===origin.id)contractOrigin=origin;
