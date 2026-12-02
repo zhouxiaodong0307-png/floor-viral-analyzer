@@ -1,4 +1,4 @@
-/* V506: one-level back with interactive slide and safe cancellation. */
+/* V507: retained back stack, lightweight swipe and no blank underlay. */
 (function(){
  'use strict';
  if(window.muyeSwipeBackV505)return;
@@ -23,7 +23,15 @@
   window.muyeOrderDetailV404?.clearContractOrigin?.();return originalSend.apply(this,arguments);
  };
  if(typeof originalReturn==='function')window.returnFromOrderContract=function(){
-  const id=window.currentContractOrderId;
+  const id=window.currentContractOrderId,detail=window.muyeOrderDetailV404;
+  if(id!=null&&detail?.hasContractOrigin?.(id)){
+   if(get('contractPreview')?.getAttribute('contenteditable')==='true'&&window.finishContractFullEdit()===false)return false;
+   window.currentContractOrderId=null;window.currentContractNo=null;
+   businessMode=true;document.body.classList.add('internal-business');
+   window.showInternal('orders',{retain:true});
+   detail.resumeContractOrigin(id);
+   return;
+  }
   const result=originalReturn.apply(this,arguments);
   if(result!==false&&id!=null)window.muyeOrderDetailV404?.resumeContractOrigin?.(id);
   return result;
@@ -82,14 +90,14 @@
   return true;
  }
  // Animate only the current view; never recreate forms or change browser history.
- const style=document.createElement('style');style.textContent='html.muye-swipe-active{overflow-x:clip!important} .muye-swipe-surface{will-change:translate;box-shadow:-12px 0 24px #0002!important}';document.head.append(style);
+ const style=document.createElement('style');style.textContent='html.muye-swipe-active{overflow-x:clip!important} .muye-swipe-surface{will-change:translate} #muyeOrderDetailV404.muye-contract-underlay{display:flex;pointer-events:none;z-index:2000} #contractDoc.muye-swipe-front{position:relative;z-index:2001;background:#f1f1f1!important} #muyeOrderDetailV404.muye-contract-underlay .m404-backdrop{background:#f6f7f9}';document.head.append(style);
  const reduced=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  const surface=id=>id==='orderDetail'?get('muyeOrderDetailV404')?.querySelector('.m404-shell'):id==='picker'?get('uiPickerMask')?.querySelector('.ui-picker-sheet'):id==='introResult'?get('productIntroResult'):id==='compareResult'?get('productCompareResult'):get(id)?.querySelector('.modal-sheet,.mr-dialog')||get(id);
  let gesture=null,animation=null;
  function cleanup(g){
   if(!g?.el)return;
   g.el.style.translate=g.oldTranslate;g.el.style.transition=g.oldTransition;
-  g.el.classList.remove('muye-swipe-surface');document.documentElement.classList.remove('muye-swipe-active');g.el=null;
+  g.el.classList.remove('muye-swipe-surface','muye-swipe-front');if(g.underlay)window.muyeOrderDetailV404?.showContractUnderlay(false);document.documentElement.classList.remove('muye-swipe-active');g.el=null;
  }
  function paint(g,dx){
   if(reduced())return;
@@ -97,6 +105,7 @@
    const el=surface(g.route);if(!el||!visible(el))return;
    g.el=el;g.oldTranslate=el.style.translate;g.oldTransition=el.style.transition;
    el.style.transition='none';el.classList.add('muye-swipe-surface');document.documentElement.classList.add('muye-swipe-active');
+   if(g.route==='contractDoc'&&window.muyeOrderDetailV404?.hasContractOrigin(window.currentContractOrderId)){g.underlay=true;el.classList.add('muye-swipe-front');window.muyeOrderDetailV404.showContractUnderlay(true)}
   }
   g.offset=Math.min(window.innerWidth,Math.max(0,dx));g.el.style.translate=g.offset+'px 0px';
  }
@@ -113,8 +122,10 @@
    finally{cleanup(g);if(animation===g)animation=null}
   };
   const onEnd=e=>{if(e.target===el&&e.propertyName==='translate')done()};
-  el.addEventListener('transitionend',onEnd);g.timer=setTimeout(done,260);
-  el.style.transition='translate 210ms cubic-bezier(.2,.75,.25,1)';
+  const distance=commit?window.innerWidth-(g.offset||0):(g.offset||0);
+  const duration=Math.max(75,Math.min(135,Math.round(distance/window.innerWidth*150)));
+  el.addEventListener('transitionend',onEnd);g.timer=setTimeout(done,duration+35);
+  el.style.transition='translate '+duration+'ms cubic-bezier(.2,.75,.25,1)';
   el.style.translate=(commit?window.innerWidth:0)+'px 0px';
  }
  const reset=()=>{const g=gesture;gesture=null;if(g)finish(g,false)};
@@ -158,5 +169,5 @@
  document.addEventListener('touchcancel',reset,{capture:true,passive:true});
  window.addEventListener('blur',reset);
  document.addEventListener('visibilitychange',reset);
- window.muyeSwipeBackV505={status:()=>({page:page(),target:route()?.id||null,version:506,animating:!!animation,dragging:!!gesture?.el})};
+ window.muyeSwipeBackV505={status:()=>({page:page(),target:route()?.id||null,version:507,animating:!!animation,dragging:!!gesture?.el})};
 })();
