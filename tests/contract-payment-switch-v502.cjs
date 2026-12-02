@@ -6,7 +6,8 @@ try{
 for(const [width,height] of [[390,844],[1024,768],[1440,900]]){
 const ctx=await browser.newContext({viewport:{width,height}}),page=await ctx.newPage();
 let accept=true,alerts=[];
-page.on('dialog',async d=>{alerts.push(d.message());if(d.type()==='confirm'&&!accept)await d.dismiss();else await d.accept()});
+page.on('console',m=>{if(m.type()==='warning'||m.type()==='error')console.log('browser:',m.text())});
+page.on('dialog',async d=>{alerts.push(d.message());console.log('dialog:',d.message());if(d.type()==='confirm'&&!accept)await d.dismiss();else await d.accept()});
 await page.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8765/')?r.continue():r.abort());
 await page.goto('http://127.0.0.1:8765/floor-assistant-v285/',{waitUntil:'domcontentloaded'});
 await page.waitForFunction(()=>typeof window.switchContractPaymentV502==='function');
@@ -36,19 +37,19 @@ await page.evaluate(()=>{
  const n=document.createElement('p');n.textContent='手工补充约定必须保留';$('contractPreview').appendChild(n);if(finishContractFullEdit()===false)throw Error('manual edit');
 });
 const orderBefore=await page.evaluate(()=>orders()[0]);
-assert.equal(await page.evaluate(()=>switchContractPaymentV502('staged')),true);
+assert.equal(await page.evaluate(()=>switchContractPaymentV502('staged')),true,alerts.join('\n'));
 let order=await page.evaluate(()=>orders()[0]);
 assert.equal(order.paymentMode,'staged');assert.deepEqual([order.paymentPlan.stage1Amount,order.paymentPlan.stage2Amount,order.paymentPlan.stage3Amount],[5000,4000,1000]);assert.deepEqual(order.products,orderBefore.products);assert.equal(order.paid,orderBefore.paid);assert.equal(order.sales,orderBefore.sales);
 assert.ok(order.contractEditedDocuments.electronic.html.includes('手工补充约定必须保留'));assert.ok(order.contractRevisionHistory.some(x=>x.html===orderBefore.contractEditedDocuments.electronic.html));
 assert.equal(await page.evaluate(()=>window.contractReadyV490()),true);
 await page.evaluate(()=>{returnFromOrderContract();sendOrderContract(949502)});
 assert.ok((await read()).clause.includes('安装完成后，乙方支付剩余'));
-assert.equal(await page.evaluate(()=>switchContractPaymentV502('normal')),true);
+assert.equal(await page.evaluate(()=>switchContractPaymentV502('normal')),true,alerts.join('\n'));
 order=await page.evaluate(()=>orders()[0]);assert.equal(order.paymentMode,'normal');assert.equal(order.depositRate,35);assert.equal(order.paymentPlan,null);assert.deepEqual((await read()).amounts,[3500,6500]);assert.equal(await page.evaluate(()=>window.contractReadyV490()),true);
 await page.evaluate(()=>{const a=orders();a[0].paid=1000;a[0].paymentHistory=[{type:'定金',amount:1000,date:'2026-12-02'}];localStorage.setItem(KEY,JSON.stringify(a))});
 const paidBefore=await page.evaluate(()=>JSON.stringify(orders()));accept=false;
 assert.equal(await page.evaluate(()=>switchContractPaymentV502('staged')),false);assert.equal(await page.evaluate(()=>JSON.stringify(orders())),paidBefore);
-accept=true;assert.equal(await page.evaluate(()=>switchContractPaymentV502('staged')),true);
+accept=true;assert.equal(await page.evaluate(()=>switchContractPaymentV502('staged')),true,alerts.join('\n'));
 order=await page.evaluate(()=>orders()[0]);assert.equal(order.paid,1000);assert.deepEqual(order.paymentHistory,[{type:'定金',amount:1000,date:'2026-12-02'}]);
 assert.equal(await page.evaluate(()=>window.contractReadyV490()),true);
 assert.ok(!alerts.some(x=>x.includes('未能转换付款方式')),alerts.join('\n'));
