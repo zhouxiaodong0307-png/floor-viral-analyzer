@@ -1,4 +1,4 @@
-/* V496: borderless party information; formal document reader and independent physical A4 PDF/print.
+/* V497: empty signature boxes are exclusive to downloaded contract files; formal document reader and independent physical A4 PDF/print.
    This module never writes business records or changes saved contract HTML. */
 (function(){
 'use strict';
@@ -39,7 +39,7 @@ function withFormalColumns(el){
  }
  return el;
 }
-function paginate(source){
+function paginate(source,{includeBlankSignature=false}={}){
  if(!source||!source.children.length)throw Error('合同内容为空');
  const host=document.createElement('div');
  host.style.cssText='position:fixed;left:-15000px;top:0;width:210mm;pointer-events:none;visibility:hidden;z-index:-9999';
@@ -127,7 +127,7 @@ function paginate(source){
  try{
   newPage();
   const cs=[...source.children].filter(x=>!x.classList.contains('print-hide')).map(clean).map(decorateInfo).map(withFormalColumns);
-  const sig=blankSignature(source);if(sig)cs.push(sig);
+  const sig=includeBlankSignature?blankSignature(source):null;if(sig)cs.push(sig);
   for(let i=0;i<cs.length;i++){
    const el=cs[i];
    if(el.matches('h3,.contract-title')){pending.push(el);continue}
@@ -146,7 +146,7 @@ function paginate(source){
   return pages.map(p=>p.cloneNode(true));
  }finally{host.remove()}
 }
-function onlineView(src){
+function onlineView(src,{includeBlankSignature=false}={}){
  const root=document.createElement('div');root.className='v494-online';
  for(const el of [...src.children].filter(x=>!x.classList.contains('print-hide')).map(clean).map(decorateInfo).map(withFormalColumns)){
   if(total(el)){
@@ -162,7 +162,7 @@ function onlineView(src){
   if(el.matches('p,.contract-text')&&!el.matches('.contract-account,.contract-sign')){for(const p of parts(el))root.appendChild(p);continue}
   root.appendChild(el);
  }
- const sig=blankSignature(src);if(sig)root.appendChild(sig);
+ const sig=includeBlankSignature?blankSignature(src):null;if(sig)root.appendChild(sig);
  return root;
 }
 
@@ -200,8 +200,9 @@ function preparePrint(src){
  return root;
 }
 function standalone(src){
- const pages=paginate(src).map(p=>p.outerHTML).join('');
- return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>木地板订货合同</title><style>'+CSS+'body{margin:0;background:#f1f1f1}@page{size:A4 portrait;margin:0}</style></head><body class="v494-standalone">'+onlineView(src).outerHTML+'<div class="v492-print-pages">'+pages+'</div></body></html>';
+ // Only the explicit contract-file download adds empty signing boxes.
+ const pages=paginate(src,{includeBlankSignature:true}).map(p=>p.outerHTML).join('');
+ return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>木地板订货合同</title><style>'+CSS+'body{margin:0;background:#f1f1f1}@page{size:A4 portrait;margin:0}</style></head><body class="v494-standalone">'+onlineView(src,{includeBlankSignature:true}).outerHTML+'<div class="v492-print-pages">'+pages+'</div></body></html>';
 }
 async function pdf(src){
  const pages=paginate(src);
