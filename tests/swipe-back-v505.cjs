@@ -11,7 +11,7 @@ const assert=require('node:assert/strict');
  await p.goto('http://127.0.0.1:8765/floor-assistant-v285/',{waitUntil:'domcontentloaded'});
  await p.waitForFunction(()=>!!window.muyeSwipeBackV505&&!!window.muyeOrderDetailV404&&!!window.muyeMeasureReportV424);
  const status=()=>p.evaluate(()=>window.muyeSwipeBackV505.status());
- const swipe=(selector='body',x=20,dx=110,dy=5,kind='normal')=>p.evaluate(({selector,x,dx,dy,kind})=>{
+ const swipe=async(selector='body',x=20,dx=110,dy=5,kind='normal')=>{const result=await p.evaluate(({selector,x,dx,dy,kind})=>{
    const el=document.querySelector(selector);if(!el)throw Error('missing '+selector);
    const touch=(a,b,id=1)=>new Touch({identifier:id,target:el,clientX:a,clientY:b,screenX:a,screenY:b,pageX:a,pageY:b});
    const fire=(type,ts,changed)=>el.dispatchEvent(new TouchEvent(type,{bubbles:true,cancelable:true,touches:ts,targetTouches:ts,changedTouches:changed}));
@@ -20,10 +20,11 @@ const assert=require('node:assert/strict');
    const m=touch(x+dx*.5,200+dy*.5);
    if(kind==='multi'){fire('touchmove',[m,touch(120,220,2)],[m]);}
    else fire('touchmove',[m],[m]);
-   if(kind==='cancel'){fire('touchcancel',[],[m]);return}
+   const moved=document.querySelector('.muye-swipe-surface')?.style.translate||'';
+   if(kind==='cancel'){fire('touchcancel',[],[m]);return moved}
    const end=touch(x+dx,200+dy);
-   fire('touchmove',[end],[end]);fire('touchend',[],[end]);
- },{selector,x,dx,dy,kind});
+   fire('touchmove',[end],[end]);fire('touchend',[],[end]);return moved;
+ },{selector,x,dx,dy,kind});await p.waitForFunction(()=>!muyeSwipeBackV505.status().animating);return result};
  await p.evaluate(()=>{
   show('quote');$('cust').value='手势测试';$('area').value='39.13';$('finalTotal').value='8820';$('paymentMode').value='normal';$('depositRate').value=50;syncPaymentMode();document.activeElement?.blur();
   const spacer=document.createElement('div');spacer.id='test-scroll-spacer';spacer.style.height='1500px';$('quote').append(spacer);
@@ -35,7 +36,7 @@ const assert=require('node:assert/strict');
  await swipe('body',120,110,5);assert.equal((await status()).page,'quoteDoc','not from edge');
  await swipe('body',20,-110,5);assert.equal((await status()).page,'quoteDoc','left swipe ignored');
  await swipe('body',20,25,120);assert.equal((await status()).page,'quoteDoc','vertical ignored');
- await swipe('body',20,45,2);assert.equal((await status()).page,'quoteDoc','short gesture ignored');
+ const short=await swipe('body',20,45,2);assert.ok(parseFloat(short)>0,'finger follows before release');assert.equal((await status()).page,'quoteDoc','short gesture ignored');assert.equal(await p.locator('#quoteDoc').evaluate(el=>el.style.translate),'','snap back removes translation');
  await swipe('body',20,110,5,'multi');assert.equal((await status()).page,'quoteDoc','multitouch ignored');
  await swipe('body',20,110,5,'cancel');assert.equal((await status()).page,'quoteDoc','cancelled gesture ignored');
  await p.evaluate(()=>generateContract('electronic'));assert.equal((await status()).target,'contractDoc');
@@ -58,7 +59,14 @@ const assert=require('node:assert/strict');
  assert.equal((await status()).target,'orderDetail');await swipe();assert.equal((await status()).page,'orders');assert.equal((await status()).target,null);
  await p.evaluate(()=>openOrderEdit(949505));assert.equal((await status()).target,null);
  await swipe();assert.ok(await p.evaluate(()=>!$('orderEditModal').classList.contains('hide')));await p.evaluate(()=>closeOrderEdit());
- await p.evaluate(()=>sendOrderContract(949505));assert.equal((await status()).target,'contractDoc');await swipe();assert.equal((await status()).page,'orders');
+ await p.evaluate(()=>sendOrderContract(949505));assert.equal((await status()).target,'contractDoc');await swipe();assert.equal((await status()).page,'orders');assert.equal((await status()).target,null,'direct list entry returns to list');
+ await p.evaluate(()=>muyeOrderDetailV404.open(949505));
+ await p.locator('#muyeOrderDetailV404 [data-tab="payments"]').click();
+ await p.locator('#muyeOrderDetailV404 [data-m404="contract"]').click();assert.equal((await status()).target,'contractDoc');
+ const slide=await swipe();assert.ok(parseFloat(slide)>0,'contract follows finger');assert.equal((await status()).target,'orderDetail','one step to original detail');
+ assert.equal(await p.evaluate(()=>muyeOrderDetailV404.getStatus().id),'949505');assert.equal(await p.evaluate(()=>muyeOrderDetailV404.getStatus().tab),'payments');
+ await p.locator('#muyeOrderDetailV404 [data-m404="contract"]').click();await p.locator('.v495-topbar button').click();assert.equal((await status()).target,'orderDetail','button returns to same detail');
+ await swipe();assert.equal((await status()).target,null,'second gesture returns to list');
  assert.equal(await p.evaluate(()=>orders()[0].paid),0);
  // Real touch events on Chromium via CDP, not only synthetic classification.
  await p.evaluate(()=>{show('quoteDoc');window.scrollTo(0,0);document.activeElement?.blur()});
@@ -67,7 +75,7 @@ const assert=require('node:assert/strict');
  for(const x of [40,65,95,130])await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:203}]});
  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
  await p.waitForFunction(()=>muyeSwipeBackV505.status().page==='quote');
- console.log('PASS V505',width,'edge touch / root / vertical / forms / modal / order / contract / scroll / input / native Chromium touch');
+ console.log('PASS V506',width,'edge touch / root / vertical / forms / modal / order / contract / scroll / input / native Chromium touch');
  await ctx.close();
  }
  }finally{await browser.close()}
