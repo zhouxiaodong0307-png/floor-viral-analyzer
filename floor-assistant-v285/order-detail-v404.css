@@ -193,3 +193,6 @@ body.m404-detail-open{overflow:hidden!important}
 #muyeProfitEditorV407 button{height:42px;min-width:0;white-space:nowrap;border:0;border-radius:10px;padding:0 4px;font-size:13px;font-weight:730;background:#f0f1f3;color:#151618;}
 #muyeProfitEditorV407 button.m407-profit-save{background:#121315;color:white;}
 #muyeProfitEditorV407 button:disabled{opacity:.42;cursor:default;}
+
+/* V508: full-screen phone detail is a page, not a dimmed modal. Keep the list at its real brightness throughout exit. */
+@media(max-width:689px){#muyeOrderDetailV404 .m404-backdrop{background:transparent!important}#muyeOrderDetailV404 .m404-shell{box-shadow:none!important}}
