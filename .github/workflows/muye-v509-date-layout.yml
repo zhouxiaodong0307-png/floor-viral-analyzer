@@ -1,0 +1,30 @@
+name: Muye order date layout regression
+on:
+  pull_request:
+    branches: [wood-floor-render-release]
+    paths:
+      - 'floor-assistant-v285/index.html'
+      - 'tests/order-edit-date-v509.cjs'
+      - '.github/workflows/muye-v509-date-layout.yml'
+  push:
+    branches: [wood-floor-render-release]
+    paths:
+      - 'floor-assistant-v285/index.html'
+      - 'tests/order-edit-date-v509.cjs'
+      - '.github/workflows/muye-v509-date-layout.yml'
+jobs:
+  date-layout:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/muye-date-http.log 2>&1 &
+          for i in 1 2 3 4 5; do curl --silent --fail http://127.0.0.1:8765/floor-assistant-v285/ >/dev/null && break; sleep 1; done
+      - run: node tests/order-edit-date-v509.cjs
