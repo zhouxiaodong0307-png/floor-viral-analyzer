@@ -12,7 +12,7 @@ const assert=require('node:assert/strict');
   await p.waitForFunction(()=>typeof orderProfitBandV510==='function'&&!!window.muyeOrderDetailV404);
   await p.evaluate(()=>{
    const blank={floor:0,install:0,batten:0,skirt:0,material:0,freight:0,remove:0,other:0};
-   const make=(id,opener,paid,cost,complete,status)=>({id,opener,cust:'回归测试',date:'2026/12/21',status:complete?'已完成':'进行中',orderMode:'auto',entrySource:'quote',pricingMode:'quote_bill_area',
+   const make=(id,opener,paid,cost,complete,status)=>({id,opener,cust:'回归测试',date:'2026/12/21',status:complete?'已完成':'进行中',orderMode:'auto',orderModeVersion:213,orderModeSource:'quote_conversion',entrySource:'quote',pricingMode:'quote_bill_area',
     products:[{species:'测试地板',spec:'890×115×17',area:9,billArea:10,price:100,subtotal:1000}],area:9,billArea:10,price:100,salesItems:[],sales:1000,total:1000,finalAmount:1000,projectOriginalAmount:1000,depositRate:50,paymentMode:'normal',paid,cost,costBreakdown:{...blank,floor:cost},costStatus:status,profitKnown:status==='complete',
     ...(complete?{costSnapshot:{costBreakdown:{...blank,floor:cost},cost,costStatus:status,profitKnown:status==='complete',sales:1000,profit:1000-cost}}:{})});
    localStorage.setItem(KEY,JSON.stringify([make(951001,'甲',1000,950,true,'complete'),make(951002,'甲',200,850,false,'complete'),make(951003,'乙',1000,700,true,'complete'),make(951004,'乙',100,0,false,'missing')]));
