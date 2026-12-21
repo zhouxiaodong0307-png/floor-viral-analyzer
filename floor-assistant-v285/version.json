@@ -1,7 +1,7 @@
 {
-  "version": "510",
+  "version": "511",
   "channel": "production",
   "cloudSync": "authenticated_owner_only",
   "builtAt": "2026-12-21",
-  "commit": "b4f7e4b4b848fd9007f41d1f1ae857f56e334999"
+  "commit": "613733af0b62005983b0d60b1f74a91fd4c9fd01"
 }

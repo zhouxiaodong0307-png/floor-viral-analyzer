@@ -6,6 +6,7 @@ on:
       - 'floor-assistant-v285/index.html'
       - 'tests/order-edit-date-v509.cjs'
       - 'tests/business-polish-v510.cjs'
+      - 'tests/finance-dates-v511.cjs'
       - 'floor-assistant-v285/order-detail-v404.js'
       - '.github/workflows/muye-v509-date-layout.yml'
   push:
@@ -14,6 +15,7 @@ on:
       - 'floor-assistant-v285/index.html'
       - 'tests/order-edit-date-v509.cjs'
       - 'tests/business-polish-v510.cjs'
+      - 'tests/finance-dates-v511.cjs'
       - 'floor-assistant-v285/order-detail-v404.js'
       - '.github/workflows/muye-v509-date-layout.yml'
 jobs:
@@ -33,3 +35,4 @@ jobs:
           for i in 1 2 3 4 5; do curl --silent --fail http://127.0.0.1:8765/floor-assistant-v285/ >/dev/null && break; sleep 1; done
       - run: node tests/order-edit-date-v509.cjs
       - run: node tests/business-polish-v510.cjs
+      - run: node tests/finance-dates-v511.cjs
