@@ -1,16 +1,20 @@
-name: Muye order date layout regression
+name: Muye business UI regression
 on:
   pull_request:
     branches: [wood-floor-render-release]
     paths:
       - 'floor-assistant-v285/index.html'
       - 'tests/order-edit-date-v509.cjs'
+      - 'tests/business-polish-v510.cjs'
+      - 'floor-assistant-v285/order-detail-v404.js'
       - '.github/workflows/muye-v509-date-layout.yml'
   push:
     branches: [wood-floor-render-release]
     paths:
       - 'floor-assistant-v285/index.html'
       - 'tests/order-edit-date-v509.cjs'
+      - 'tests/business-polish-v510.cjs'
+      - 'floor-assistant-v285/order-detail-v404.js'
       - '.github/workflows/muye-v509-date-layout.yml'
 jobs:
   date-layout:
@@ -28,3 +32,4 @@ jobs:
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/muye-date-http.log 2>&1 &
           for i in 1 2 3 4 5; do curl --silent --fail http://127.0.0.1:8765/floor-assistant-v285/ >/dev/null && break; sleep 1; done
       - run: node tests/order-edit-date-v509.cjs
+      - run: node tests/business-polish-v510.cjs
