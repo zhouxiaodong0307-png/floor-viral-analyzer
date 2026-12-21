@@ -7,6 +7,7 @@ on:
       - 'tests/order-edit-date-v509.cjs'
       - 'tests/business-polish-v510.cjs'
       - 'tests/finance-dates-v511.cjs'
+      - 'tests/global-polish-v516.cjs'
       - 'floor-assistant-v285/order-detail-v404.js'
       - '.github/workflows/muye-v509-date-layout.yml'
   push:
@@ -16,6 +17,7 @@ on:
       - 'tests/order-edit-date-v509.cjs'
       - 'tests/business-polish-v510.cjs'
       - 'tests/finance-dates-v511.cjs'
+      - 'tests/global-polish-v516.cjs'
       - 'floor-assistant-v285/order-detail-v404.js'
       - '.github/workflows/muye-v509-date-layout.yml'
 jobs:
@@ -36,3 +38,4 @@ jobs:
       - run: node tests/order-edit-date-v509.cjs
       - run: node tests/business-polish-v510.cjs
       - run: node tests/finance-dates-v511.cjs
+      - run: node tests/global-polish-v516.cjs
