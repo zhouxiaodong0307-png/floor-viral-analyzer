@@ -124,8 +124,8 @@
  }
  function paymentsPage(o){
   const hist=Array.isArray(o.paymentHistory)?o.paymentHistory:[],paid=orderPaidValue(o),due=calcOrderReceivable(o);
-  const rows=hist.slice().reverse().map(x=>`<div class="m404-payment m406-tappable" data-m404="editfocus" data-target="ePaid" role="button" tabindex="0" aria-label="查看收款编辑"><div><b>${E(x.type||'收款')}</b><span>${E(dateValue(x.date))}</span></div><strong>${M(x.amount)}</strong></div>`).join('');
-  const untracked=hist.reduce((n,x)=>n+N(x.amount),0),unmatched=Math.abs(paid-untracked)>.01;
+  const rows=hist.slice().reverse().map(x=>`<div class="m404-payment m406-tappable" data-m404="editfocus" data-target="ePaid" role="button" tabindex="0" aria-label="查看收款编辑"><div><b>${E(x.type||'收款')}</b><span>${E(dateValue(x.date))}</span></div><strong>${x.type==='退款'?'− ':''}${M(Math.abs(N(x.amount)))}</strong></div>`).join('');
+  const untracked=hist.reduce((n,x)=>n+(x.type==='退款'?-Math.abs(N(x.amount)):N(x.amount)),0),unmatched=Math.abs(paid-untracked)>.01;
   const returns=typeof orderReturnHistory==='function'?orderReturnHistory(o):[];
   return `<section class="m404-card">${cardTitle('收款概况')}<div class="m404-pay-tiles"><div><span>订单金额</span><b>${M(calcOrderFinalAmount(o))}</b></div><div><span>已收</span><b>${M(paid)}</b></div><div><span>待收</span><b>${M(due)}</b></div></div></section>
    <section class="m404-card">${cardTitle('收款记录')}${rows||'<div class="m404-empty">尚无逐笔收款记录</div>'}${unmatched&&paid>0?`<div class="m404-quiet">历史累计已收 ${M(paid)}，逐笔记录合计 ${M(untracked)}。此处不自动补造历史收款。</div>`:''}</section>
