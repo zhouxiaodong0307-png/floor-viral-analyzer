@@ -120,7 +120,7 @@
     <div class="m406-tappable" data-m404="editfocus" data-target="ePaid" role="button" tabindex="0" aria-label="编辑已收"><span>已收</span><strong>${M(paid)}</strong></div>
     <div class="m404-highlight m406-tappable" data-m404="pay" role="button" tabindex="0" aria-label="查看待收并收款"><span>待收</span><strong>${M(due)}</strong></div>
     <div class="m406-tappable" data-m404="editfocus" data-target="eFloorCostTotal" role="button" tabindex="0" aria-label="编辑成本"><span>成本</span><strong class="${st!=='complete'?'m404-red':''}">${st==='missing'?'待补':M(cost)}</strong></div>
-    <div class="m404-profit-readonly" aria-label="${provisional?'暂估利润，仅扣除已录入成本':'自动计算利润'}" title="${provisional?'仅扣除已录入成本，待补成本会继续减少利润':'利润自动跟随订单成交额与成本更新'}"><span>${profitLabel}</span><strong>${prof!==null?M(prof):'待补成本'}</strong></div></section>`;
+    <div class="m404-profit-readonly" data-profit-band="${orderProfitBandV510(final,prof,known)}" aria-label="${provisional?'暂估利润，仅扣除已录入成本':'自动计算利润'}" title="${provisional?'仅扣除已录入成本，待补成本会继续减少利润':'利润自动跟随订单成交额与成本更新'}"><span>${profitLabel}</span><strong>${prof!==null?M(prof):'待补成本'}</strong></div></section>`;
  }
  function paymentsPage(o){
   const hist=Array.isArray(o.paymentHistory)?o.paymentHistory:[],paid=orderPaidValue(o),due=calcOrderReceivable(o);
