@@ -10,10 +10,11 @@ async function main(){
    await page.goto('http://127.0.0.1:8765/floor-assistant-v285/',{waitUntil:'domcontentloaded'});
    await page.waitForFunction(()=>typeof financeCompletedTotalsV468==='function'&&typeof updateDash==='function');
    const out=await page.evaluate(()=>{
-    const now=new Date(),monthDay=now.getFullYear()+'/'+(now.getMonth()+1)+'/'+now.getDate();
+    const monthDay=businessTodayV511();
     const blank={floor:0,install:0,batten:0,skirt:0,material:0,freight:0,remove:0,other:0};
     function mk(id,sale,paid,cost,date,status,costStatus,known,opener){
      return {id,opener,cust:'模拟客户',date,status,costStatus,profitKnown:known,
+      ...(status==='已完成'?{completedAt:date}:{}),paymentHistory:paid>0?[{type:'收款',amount:paid,date}]:[],
       sales:sale,finalAmount:sale,total:sale,projectOriginalAmount:sale,paid,balance:Math.max(0,sale-paid),
       orderMode:'manual',orderModeVersion:213,
       products:[{species:'测试地板',spec:'800×200×18',area:1,billArea:1,price:sale,subtotal:sale}],
@@ -76,7 +77,7 @@ async function main(){
    assert.equal(out.view.fPaid,'¥5,598','deposits from ongoing orders still visible as cash');
    assert.equal(out.view.fBalance,'¥1,200','ongoing unpaid balance still tracked');
    assert.equal(out.view.fmSales,'¥700','period recognized sales only');
-   assert.equal(out.view.fmPaid,'¥800','period orders include ongoing deposits');
+   assert.equal(out.view.fmPaid,'¥800','period actual receipts include ongoing deposits');
    assert.equal(out.view.fmCost,'¥230','period incomplete completed cost counted, ongoing excluded');
    assert.equal(out.view.fmProfit,'¥470');
    assert.equal(out.view.fmCount,'2');
