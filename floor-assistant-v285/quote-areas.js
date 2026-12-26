@@ -43,7 +43,7 @@ const quoteAreas=(()=>{
   const raw=!manual(area)&&!quoteNoLossV501()&&Number.isFinite(measured)&&+measured.toFixed(2)===actual?measured:actual;
   const value=confirmed?numNonNeg(input.value):quoteBillAreaV501(raw,quoteEffectiveLossV501());
   if(!confirmed)input.value=area.value===''?'':value;
-  const row=input.closest('.quote-billing');
+  const row=area.closest('.quote-billing');
   const restore=row.querySelector('button');
   restore.hidden=!confirmed&&!manual(area);
   restore.textContent=confirmed?'恢复自动计价':'恢复量房同步';
