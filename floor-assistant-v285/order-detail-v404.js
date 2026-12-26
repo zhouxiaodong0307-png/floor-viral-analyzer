@@ -85,7 +85,7 @@
  const statusText=o=>typeof businessOrderStatus==='function'?businessOrderStatus(o).label:(isCompleted(o)?'已完成':'进行中');
  const cardTitle=s=>`<h3 class="m404-section-title">${s}</h3>`;
  const fieldForLabel=label=>({
- '产品金额':'product','其他销售项目':'sales','项目原价':'eSales','优惠金额':'eDiscount',
+ '地板金额':'product','配套项目金额':'sales','项目原价':'eSales','优惠金额':'eDiscount',
  '其他加价':'eSurcharge','最终成交额':'eSales','其他成交额调整':'eSales',
  '退板 / 退款':'refund','交货日期':'eDeliveryDue','交货状态':'eDeliveryDue',
  '开单日期':'eOrderDate','开单人':'eOpener','产品':'product','付款方式':'eSales',
@@ -109,7 +109,7 @@
   const profitLabel=provisional?'暂估利润':'利润';
   return `<section class="m404-card m404-items-card">${cardTitle('项目明细')}${products||'<div class="m404-empty">暂无产品资料</div>'}${sales}<button type="button" class="m404-add-row" data-m404="edit">＋ <span>编辑或添加销售项目</span><span>›</span></button></section>
   <section class="m404-card m404-money">${cardTitle('金额汇总')}<div class="m404-key-list">
-    ${keyValue('产品金额',M(floor))}${keyValue('其他销售项目',M(extra))}
+    ${keyValue('地板金额',M(floor))}${keyValue('配套项目金额',M(extra))}
     <div class="m404-separator"></div>${keyValue('项目原价',M(original))}
     ${keyValue('优惠金额',discount?'− '+M(discount):'¥0')}${keyValue('其他加价',M(surcharge))}
     ${refunds>0?keyValue('退板 / 退款','− '+M(refunds)):''}
