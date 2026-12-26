@@ -89,6 +89,15 @@ const costEditor=(()=>{
   else if(count&&!statusChanged)status='complete';
   return {b,count,total,status,unchanged};
  }
+ // The numeric keypad and legacy callers may set .value before asking for a refresh.
+ function refresh(){
+  if(!active)return;
+  for(const el of host.querySelectorAll('[data-cost-amount]')){
+   const line=lines[el.closest('.cost-line').dataset.index];
+   if(line&&el.value!==String(line.cost??''))el.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  summary();
+ }
  function summary(){
   if(!active)return;
   const {b,count,total,status}=state(),cost=costTotal(b),sale=+$('eSales').value;
@@ -140,9 +149,10 @@ const costEditor=(()=>{
    initial=signature();originalStatus=orderCostStatus(o);statusChanged=false;
    active=true;fold.open=localStorage.getItem(pref)==='1';render();
   },
-  sync(){if(active){reconcile();render()}},summary,
+  sync(){if(active){reconcile();render()}},summary:refresh,
   add(){extra();render();host.lastElementChild.querySelector('input').focus()},
   read(o){
+   refresh();
    if([...host.querySelectorAll('input')].some(el=>!el.validity.valid)||lines.some(x=>!x.name.trim()||['cost','rate','quantity'].some(k=>present(x[k])&&(!Number.isFinite(+x[k])||+x[k]<0)))){
     fold.open=true;alert('请检查支出名称、成本和数量，金额与数量不能为负。');return null;
    }
