@@ -102,3 +102,13 @@
  .measure-input-wrap .mexpr{border:0!important;box-shadow:none!important;background:transparent!important}
  .measure-input-wrap:focus-within{border-color:#49494c!important}
 }
+
+#quote .quote-billing,#quote #quoteAllocations:not([hidden]){display:grid;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 0;align-items:center}
+#quote .quote-billing label{margin:0;display:block;min-width:0}
+#quote .quote-billing input{width:100%;margin:4px 0 0}
+#quote .quote-billing small{display:block;font-size:12px;color:#666}
+#quote .quote-billing button,#orderEditModal .restore-order-area{width:auto;margin:0;padding:6px;font-size:12px;color:#111;border:0;border-radius:8px;background:#f2f2f3}
+#quote .quote-billing button[hidden],#orderEditModal .restore-order-area[hidden],#quote #quoteAllocations[hidden]{display:none!important}
+#quote #quoteAllocations:not([hidden]){grid-template-columns:1fr}
+#quote #quoteAllocations label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px;align-items:center;overflow-wrap:anywhere}
+#quote #quoteAllocations select{display:block!important;width:100%!important;appearance:auto}
