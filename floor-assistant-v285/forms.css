@@ -73,7 +73,8 @@
  select:not(.ui-native-select),.ui-select-btn,textarea,.date-shell):not(:where(.contract-preview *,#contractDoc *,#muyeOrderDetailV404 *)){
   box-sizing:border-box!important;min-width:0!important;max-width:100%!important;
   border:1px solid #d6d6d9!important;border-radius:8px!important;
-  background-color:white!important;color:#19191b!important;font-size:var(--field-font)!important;
+  font-size:var(--field-font)!important;
+  &:not(:where(#paymentMode + .ui-select-btn)){background-color:white!important;color:#19191b!important}
   font-variant-numeric:tabular-nums;line-height:normal!important;
   min-height:var(--field-h)!important;
   &:not(textarea){height:var(--field-h)!important;max-height:var(--field-h)!important}
