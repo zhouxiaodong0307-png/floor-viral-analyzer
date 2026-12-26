@@ -1,0 +1,155 @@
+// The editor owns this draft. Saving is the only operation that writes order data.
+const costEditor=(()=>{
+ const host=$('linkedCosts'),fold=$('editCostDetails'),pref='muye.cost.open';
+ let lines=[],active=false,initial='',originalStatus='',statusChanged=false;
+ const present=v=>v!=null&&v!=='';
+ const round=v=>Number(v.toFixed(2));
+ const service=name=>/龙骨|铺设夹板/.test(name)?'batten':/保护膜/.test(name)?'material':editServiceTypeForName(name)||'other';
+ const amount=x=>present(x.cost)?Number(x.cost):0;
+ function sales(){
+  return [...collectProductsFrom('editProductRows').map(x=>({id:x.lineId,category:'floor',name:x.species||'地板',spec:x.spec,qty:x.billArea,unit:'㎡',sale:x.subtotal})),
+    ...collectSalesItemsFrom('editSalesRows').map(x=>({id:x.lineId,category:service(x.name),name:x.name||'配套项目',spec:x.spec||'',qty:x.qty,unit:x.unit,sale:x.subtotal,legacy:x.customCostId}))];
+ }
+ function reconcile(){
+  const old=new Map(lines.map(x=>[x.id,x]));
+  lines=sales().map(s=>{
+   const x=old.get(s.id);old.delete(s.id);
+   return {...x,...s,linked:true,category:present(x?.cost)?x.category:s.category,cost:x?.cost??null};
+  });
+  for(const x of old.values()){
+   if(x.linked&&!present(x.cost)&&!present(x.rate))continue;
+   if(x.linked){x.orphan=true;x.linked=false;delete x.sale}
+   lines.push(x);
+  }
+ }
+ function extra(name='',cost=null,category='other',id=newCostRowId()){
+  lines.push({name,cost,category,id,linked:false,qty:1,unit:'项'});
+ }
+ function migrate(o,b){
+  const used=new Set();
+  for(const x of normalizeOrderCustomCosts(o,b)){
+   const matches=lines.filter(y=>y.linked&&y.legacy&&y.legacy===x.id);
+   if(matches.length===1&&!used.has(x.id)){Object.assign(matches[0],{cost:x.cost,category:'other'});used.add(x.id)}
+   else extra(x.name,x.cost,'other',x.id||newCostRowId());
+  }
+  const diff=b.other-lines.reduce((s,x)=>s+amount(x),0);
+  if(diff>.005)extra('历史未分类成本',diff);
+  if(diff<-.005){
+   // Conflicting legacy totals require review. Keep the authoritative breakdown.
+   lines=lines.filter(x=>x.linked);
+   lines.forEach(x=>x.cost=null);
+   extra('历史其他成本（明细待核对）',b.other);
+  }
+  for(const [key,value] of Object.entries(b)){
+   if(key==='other'||!value)continue;
+   const rows=lines.filter(x=>x.category===key&&x.linked&&!present(x.cost));
+   if(rows.length===1)rows[0].cost=value;
+   else extra(o.costRowNames?.[key]||EDIT_SERVICE_TYPES[key]?.label||'地板汇总',value,key);
+  }
+ }
+ function reference(x){
+  if(!x.linked||present(x.cost))return null;
+  const type=service(x.name),label=EDIT_SERVICE_TYPES[type]?.label;
+  const match=bestCostMatch(x.category==='floor'?'floor':type==='skirt'?'skirt':label,x.name,x.spec)
+   ||(x.category!=='floor'&&bestCostMatch(x.name,x.name,x.spec));
+  if(match&&(!match.unit||match.unit===x.unit)&&present(match.value))return +match.value;
+  return null;
+ }
+ function render(){
+  const assigned=new Set();
+  host.innerHTML=lines.map((x,i)=>{
+   const label=x.linked?'<strong>'+escHtml(x.name)+'</strong><small>'+escHtml([x.spec,x.qty+x.unit].filter(Boolean).join(' · '))+'</small>':
+    (x.orphan?'<small>销售已删除 · 成本保留</small>':'')+'<input aria-label="支出名称" placeholder="支出名称" data-key="name" value="'+escHtml(x.name)+'">';
+   const ref=reference(x),id='e'+x.category[0].toUpperCase()+x.category.slice(1)+'CostTotal',first=!assigned.has(id);
+   assigned.add(id);
+   const field=(key,title,value,attrs='')=>`<input type="number" min="0" step="any" inputmode="decimal" data-key="${key}" aria-label="${title}" placeholder="${title}" value="${escHtml(value??'')}" ${attrs}>`;
+   return `<div class="cost-line" data-index="${i}">
+    <div>${label}</div><span class="cost-sale">${x.linked?money(x.sale):'内部支出'}</span>
+    ${field('cost','实际总成本',x.cost,'data-cost-amount '+(first?'id="'+id+'"':''))}
+    <b data-margin></b>
+    <div class="cost-actions">
+     <button type="button" data-action="mode">${x.unitMode?'收起单价':'按单价'}</button>
+     ${ref!=null?'<button type="button" data-action="ref" data-value="'+ref+'">用成本库 '+money(ref)+'/'+escHtml(x.unit)+'</button>':''}
+     <button type="button" data-action="remove">${x.linked?'清空':'删除'}</button>
+    </div>
+    ${x.unitMode?'<div class="cost-rate">'+field('rate','单位成本',x.rate)+' × '+field('quantity','实际数量',x.quantity??x.qty)+'</div>':''}
+   </div>`;
+  }).join('');
+  summary();
+ }
+ function signature(){return JSON.stringify(lines.map(({unitMode,...x})=>x))}
+ function state(){
+  const b=cloneCostBreakdown({});
+  for(const x of lines)b[x.category]+=amount(x);
+  const count=lines.filter(x=>present(x.cost)).length,total=lines.length;
+  const unchanged=initial===signature()&&!statusChanged;
+  let status=$('eCostStatus').value;
+  if(unchanged)status=originalStatus;
+  else if(count<total)status=count?'partial':'missing';
+  else if(count&&!statusChanged)status='complete';
+  return {b,count,total,status,unchanged};
+ }
+ function summary(){
+  if(!active)return;
+  const {b,count,total,status}=state(),cost=costTotal(b),sale=+$('eSales').value;
+  const confirmed=count===total&&status==='complete';
+  if($('eCostStatus').value!==status){$('eCostStatus').value=status;syncUiSelectButton($('eCostStatus'))}
+  $('costProgress').textContent='已填写 '+count+'/'+total+(confirmed?'':' · 利润未确认');
+  $('eServiceChargeSummary').textContent=money(sale);
+  $('eServiceCostSummary').textContent=money(cost);
+  $('eServiceProfitSummary').textContent=money(sale-cost);
+  $('eServiceProfitSummary').parentElement.dataset.profitBand=orderProfitBandV510(sale,sale-cost,confirmed);
+  $('eServiceProfitLabel').textContent=confirmed?'订单利润':'暂估利润';
+  [...host.children].forEach((r,i)=>{
+   const x=lines[i];r.querySelector('[data-margin]').textContent=x.linked&&present(x.cost)?money(x.sale-x.cost):'—';
+  });
+ }
+ function calculate(x){
+  x.cost=present(x.rate)&&present(x.quantity)?round(+x.rate * +x.quantity):null;
+ }
+ host.addEventListener('input',e=>{
+  const el=e.target,k=el.dataset.key,r=el.closest('.cost-line');if(!k||!r)return;
+  const x=lines[r.dataset.index];x[k]=k==='name'?el.value:el.value===''?null:+el.value;
+  if(k==='cost'){
+   delete x.rate;delete x.quantity;
+   r.querySelectorAll('.cost-rate input').forEach(input=>input.value='');
+  }else if(k!=='name'){
+   if(k==='rate'&&x.quantity===undefined)x.quantity=+r.querySelector('[data-key=quantity]').value;
+   calculate(x);r.querySelector('[data-cost-amount]').value=x.cost??'';
+  }
+  if(present(x.cost))r.querySelector('[data-action=ref]')?.remove();
+  summary();
+ });
+ host.addEventListener('click',e=>{
+  const el=e.target,a=el.dataset.action;if(!a)return;
+  const i=+el.closest('.cost-line').dataset.index,x=lines[i];
+  if(a==='remove'){
+   if(present(x.cost)&&!confirm('移除此项实际成本？客户收费保持不变。'))return;
+   if(x.linked)Object.assign(x,{cost:null,rate:null,quantity:x.qty});else lines.splice(i,1);
+  }else if(a==='mode'){x.unitMode=!x.unitMode}
+  else if(a==='ref'){x.rate=+el.dataset.value;x.quantity=x.qty;calculate(x);x.unitMode=true}
+  render();
+ });
+ fold.addEventListener('toggle',()=>{if(active)localStorage.setItem(pref,fold.open?'1':'0')});
+ $('eCostStatus').addEventListener('change',()=>{statusChanged=true;summary()});
+ return {
+  reset(){active=false},
+  start(o,b){
+   lines=Array.isArray(o.costLines)?structuredClone(o.costLines):[];
+   reconcile();if(!o.costLines)migrate(o,b);
+   initial=signature();originalStatus=orderCostStatus(o);statusChanged=false;
+   active=true;fold.open=localStorage.getItem(pref)==='1';render();
+  },
+  sync(){if(active){reconcile();render()}},summary,
+  add(){extra();render();host.lastElementChild.querySelector('input').focus()},
+  read(o){
+   if([...host.querySelectorAll('input')].some(el=>!el.validity.valid)||lines.some(x=>!x.name.trim()||['cost','rate','quantity'].some(k=>present(x[k])&&(!Number.isFinite(+x[k])||+x[k]<0)))){
+    fold.open=true;alert('请检查支出名称、成本和数量，金额与数量不能为负。');return null;
+   }
+   const result=state();
+   if(result.unchanged)result.b=getCostBreakdown(o);
+   if(isCompleted(o)&&!result.unchanged&&!confirm('此订单已完成，确定更新成本快照及利润？'))return null;
+   return {...result,lines,extras:lines.filter(x=>x.category==='other').map(x=>({id:x.legacy||x.id,name:x.name,cost:x.cost}))};
+  }
+ };
+})();
