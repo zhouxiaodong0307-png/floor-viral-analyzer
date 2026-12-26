@@ -65,3 +65,40 @@
  #orderEditModal .cost-line .cost-sale:before{content:'销售 ';font-size:12px;color:#666}
  #orderEditModal .cost-line b:before{content:'毛利 ';font-size:12px;color:#666}
 }
+
+/* One layer for native controls and their visible date/select proxies.
+   Sliders, percentage wheels and document rendering have their own geometry. */
+@layer controls {
+ :where(input:not([type=range],[type=checkbox],[type=radio],[type=hidden],[type=file],[type=color],[type=button],[type=submit],.ratio-manual-input,.date-shell input),
+ select:not(.ui-native-select),.ui-select-btn,textarea,.date-shell):not(:where(.contract-preview *,#contractDoc *,#muyeOrderDetailV404 *)){
+  box-sizing:border-box!important;min-width:0!important;max-width:100%!important;
+  border:1px solid #d6d6d9!important;border-radius:8px!important;
+  background-color:white!important;color:#19191b!important;font-size:var(--field-font)!important;
+  font-variant-numeric:tabular-nums;line-height:normal!important;
+  min-height:var(--field-h)!important;
+  &:not(textarea){height:var(--field-h)!important;max-height:var(--field-h)!important}
+  &:not(.ui-select-btn,.date-shell,textarea){padding-block:0!important;padding-inline:8px!important}
+  &:focus,&:focus-within{outline:none!important;border-color:#49494c!important;box-shadow:0 0 0 2px #1111!important}
+  &:is([readonly],:disabled){background-color:#f6f6f7!important}
+  &:is(input[type=number],input[inputmode=decimal]:not(.mexpr)){text-align:right!important;appearance:textfield}
+  &::-webkit-inner-spin-button{appearance:none}
+  &.sales-unit-select{padding-inline:3px!important}
+  &:is(#orderSearch,#allProductSearch,#costSearchV514){padding-inline:10px!important}
+  &:is(.date-shell){padding:0!important;display:flex!important;align-items:center!important}
+ }
+ :where(.date-shell input[type=date]){font-size:var(--field-font)!important}
+ :where(label:not(.contract-preview *,#contractDoc *,#muyeOrderDetailV404 *)){font-size:12px!important;line-height:1.35!important}
+ :where(textarea:not(.contract-preview *,#contractDoc *)){
+  field-sizing:content;height:auto!important;max-height:none!important;line-height:1.45!important;padding:7px 9px!important;resize:vertical
+ }
+ :where(.grid,.order-product-grid,.quote-extra-grid,.order-product-pricing-grid){gap:var(--field-gap)!important}
+ :where(.grid,.order-product-grid,.quote-extra-grid,.order-product-pricing-grid)>div{min-width:0}
+ :where(.modal-actions:not(.settlement-actions))>button{min-height:max(40px,var(--field-h))!important;flex:1 1 0}
+}
+#orderManagerContent .date-shell #ordDateText{padding:0 22px 0 8px!important;font-size:var(--field-font)!important}
+@media(max-width:355px){#orderManagerContent .date-shell #ordDateText{font-size:14px!important}}
+@layer controls {
+ .measure-input-wrap{height:var(--field-h)!important;box-sizing:border-box!important;border:1px solid #d6d6d9!important;border-radius:8px!important;background:white!important}
+ .measure-input-wrap .mexpr{border:0!important;box-shadow:none!important;background:transparent!important}
+ .measure-input-wrap:focus-within{border-color:#49494c!important}
+}
