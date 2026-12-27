@@ -17,7 +17,8 @@ require('./muye-helper.cjs')([440,320,390,768,1280],async(p,a,w)=>{
  a.equal(await quantity.inputValue(),'52');
  await rate.fill('8.5');
  a.equal(await row.locator('.cost-result span').textContent(),'442元');
- a.equal(await row.locator('[data-margin]').textContent(),'¥338');
+ a.equal(await row.locator('[data-margin]').count(),0);
+ a.equal(await p.locator('#eServiceProfitSummary').innerText(),'¥10,648');
  a.equal(await p.locator('#eServiceCostSummary').textContent(),'¥15,382');
  await tap(row.locator('.cost-result'));
  await tap(amount);

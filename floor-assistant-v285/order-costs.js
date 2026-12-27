@@ -91,8 +91,8 @@ const costEditor=(()=>{
    const mode=(unit,title)=>`<button type="button" data-action="mode" data-unit="${unit}" aria-pressed="${!!x.unitMode===unit}" aria-label="按${title}录入">${title}</button>`;
    return `<div class="cost-line${x.unitMode?' by-unit':''}" data-index="${i}">
     <div class="cost-head"><div class="cost-title">${label}</div>
-    <span class="cost-sale" data-action="expand">${x.linked?money(x.sale):'—'}</span><span class="cost-profit" data-action="expand"></span>
-    ${x.linked?`<div class="cost-stats"><span>销售 <b>${money(x.sale)}</b></span><span>毛利 <b data-margin></b></span></div>`:''}
+    <span class="cost-sale" data-action="expand">${x.linked?money(x.sale):'—'}</span>
+    ${x.linked?`<div class="cost-stats"><span>销售 <b>${money(x.sale)}</b></span></div>`:''}
     <button type="button" class="cost-result" data-action="collapse" aria-label="收起成本录入"><span></span><i aria-hidden="true"></i></button></div>
     <div class="cost-switch" role="group" aria-label="成本录入方式">${mode(false,'总价')}${mode(true,'单价')}</div>
     <label class="cost-entry"><span class="cost-value" aria-hidden="true"></span>${field('cost','实际总成本',x.cost,'data-cost-amount '+(first?'id="'+id+'"':''))}</label>
@@ -152,18 +152,12 @@ const costEditor=(()=>{
    value.textContent=present(x.cost)?money(x.cost).replace(/^¥/,'')+'元':'未填';
    value.classList.toggle('empty',!present(x.cost));
    r.classList.toggle('wide-amount',value.textContent.length>11);
-   const profit=x.linked&&present(x.cost)?money(x.sale-x.cost):'—';
-   const margin=present(x.cost)?round((x.linked?x.sale:0)-x.cost):null;
-   r.querySelector('.cost-profit').textContent=margin===null?'—':(margin<0?'−':'')+money(Math.abs(margin));
-   r.classList.toggle('large-figures',Math.max(value.textContent.length,money(x.sale).length,money(margin).length)>10);
-   r.classList.toggle('loss',x.linked&&margin!==null&&margin<0);
-   r.querySelector('.cost-result span').textContent=x.unitMode?value.textContent:profit;
+   r.querySelector('.cost-result span').textContent=x.unitMode?value.textContent:'';
    r.classList.toggle('has-cost',present(x.cost));
    r.querySelector('[data-action=remove]').disabled=x.linked&&!present(x.cost)&&!present(x.rate)&&(!x.unitMode||x.quantity===undefined||x.quantity===x.qty);
    const qty=r.querySelector('[data-key=quantity]')?.value;
    r.classList.toggle('same-qty',!!qty&&qty.length<5&&Number(qty)===Number(x.qty));
    r.querySelectorAll('.cost-rate input').forEach(el=>el.parentNode.classList.toggle('long-number',el.value.length>=5));
-   if(x.linked)r.querySelector('[data-margin]').textContent=profit;
   });
  }
  function calculate(x){

@@ -44,12 +44,13 @@ require('./muye-helper.cjs')([320,375,390,440,768,1024,1280],async(p,a,w)=>{
  a.ok(await rows.nth(1).evaluate(r=>r.classList.contains('is-open')));
  a.equal(await rows.first().locator('.cost-value').innerText(),'0元');
  await rows.nth(1).locator('[data-cost-amount]').fill('5000');
- a.equal(await rows.nth(1).locator('.cost-profit').textContent(),'−¥450.5');
+ a.equal(await rows.locator('.cost-profit,[data-margin]').count(),0);
+ a.equal(await p.locator('#eServiceProfitSummary').innerText(),'¥18,868.6');
  await touch(rows.nth(1).locator('.cost-result'));
  a.ok(await p.evaluate(()=>{
   const root=document.querySelector('.order-edit-scroll');
   return root.scrollWidth<=root.clientWidth+1&&[...root.querySelectorAll('.oe-summary,.cost-line')].every(row=>{
-   const rects=[...row.querySelectorAll('strong,.oe-count,.oe-rate,b,.cost-value,.cost-sale,.cost-profit')].map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height);
+   const rects=[...row.querySelectorAll('strong,.oe-count,.oe-rate,b,.cost-value,.cost-sale')].map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height);
    return row.scrollWidth<=row.clientWidth+1&&rects.every((r,i)=>rects.slice(i+1).every(s=>r.right<=s.left+1||r.left>=s.right-1||r.bottom<=s.top+1||r.top>=s.bottom-1));
   });
  }));
