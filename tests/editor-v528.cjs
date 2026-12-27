@@ -16,7 +16,7 @@ require('./muye-helper.cjs')([320,390,440,700,768,1024,1280],async(p,assert,widt
  const row=p.locator('#editSalesRows .sale-grid').last();
  if(width<700){
   await row.locator('.oe-summary').click();
-  assert.equal(await row.locator('.oe-caption:visible').count(),4);
+  assert.equal(await row.locator('.oe-caption:visible').count(),3);
  }
  await row.locator('[data-sales-field=qty]').fill('2');
  assert.equal(await p.locator('#eSales').inputValue(),'26768.6');

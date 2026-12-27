@@ -51,10 +51,15 @@
   & .oe-summary :is(strong,b){font-size:15px!important;line-height:21px;font-weight:600!important}
   & .oe-summary b{max-width:46%;overflow-wrap:anywhere;text-align:right}
   & .oe-summary small{display:block;color:var(--muted);font-size:13px;line-height:18px;margin-top:2px;font-weight:400}
-  & .edit-product-card.oe-open{background:#f7f7f9!important;padding:0 10px 6px!important;border-radius:10px!important;border-bottom-color:transparent!important}
-  & .oe-open .oe-summary{min-height:42px!important;padding:6px 0!important}
+  & .edit-product-card.oe-open{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center;background:#f7f7f9!important;padding:0 10px 6px!important;border-radius:10px!important;border-bottom-color:transparent!important}
+  & .oe-open .oe-summary .oe-item{display:none!important}
+  & .oe-open .oe-summary b{max-width:none}
+  & .oe-open .oe-summary{justify-content:flex-end;min-height:42px!important;padding:6px 0!important}
   & .edit-product-card:not(.oe-open)>:not(.oe-summary){display:none!important}
-  & .order-product-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  & .edit-product-card>.order-product-grid,& .order-product-subtotal{grid-column:1/-1!important}
+  & .order-product-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+  & #editProductRows .oe-open>[data-field=species]{font-weight:600!important;background:transparent!important;margin:0!important;padding:0 3px!important;border-color:transparent!important}
+  & #editProductRows .oe-open>[data-field=species]:focus{background:white!important;border-color:#aaa!important}
   & .order-product-pricing-grid{display:grid!important;grid-column:1/-1!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
   & .order-edit-scroll input[data-field=spec]{text-align:left!important;padding-right:48px!important}
   & .muye-spec-host>button.muye-spec-x{bottom:calc((var(--field-h) - 30px)/2)!important;right:5px!important;width:32px!important;height:30px!important}
@@ -83,6 +88,10 @@
   & #editCostDetails{margin:14px 0 0!important}
   & #editCostDetails summary{display:flex!important;align-items:center;gap:6px;flex-wrap:wrap;min-height:44px}
  }
+ @media(min-width:700px){
+  #orderEditModal .edit-product-card.oe-open .order-product-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)!important}
+  #orderEditModal .edit-product-card.oe-open .order-product-pricing-grid{grid-column:auto!important}
+ }
  @media(max-width:699px){
   #orderEditModal{
    --pad:14px;padding:0!important;
@@ -96,21 +105,23 @@
    & .sale-header,& #editSalesRows .sale-grid:not(.oe-open)>:not(.oe-summary),& #editSalesRows [data-sales-subtotal]{display:none!important}
    & #editSalesRows .sale-grid:not(.oe-open){display:block!important;padding:0!important}
    & #editSalesRows .oe-summary{display:flex!important;grid-area:summary}
-   & #editSalesRows .oe-open{background:#f7f7f9!important;border-radius:10px!important;grid-template-columns:minmax(0,1fr) 76px minmax(0,1fr);grid-template-areas:"summary summary summary" "name name name" "field field field" "qty unit price" "q u p" "remove remove remove";gap:4px 8px;padding:0 10px 4px!important}
-   & .oe-caption{display:block!important;font-size:12px;color:var(--muted);margin-top:3px}
-   & .oe-caption.oe-name{grid-area:name}
+   & #editSalesRows .oe-open{
+    background:#f7f7f9!important;border-radius:10px!important;
+    grid-template-columns:minmax(0,1fr) clamp(60px,17vw,80px) minmax(0,1fr) 36px;
+    grid-template-areas:"field field summary summary" "qty unit price ." "q u p remove";gap:2px 6px;padding:4px 8px 9px!important
+   }
+   & #editSalesRows .oe-open .oe-summary{padding:0!important;gap:5px!important}
+   & #editSalesRows .oe-open .oe-summary b{min-width:0;overflow-wrap:anywhere}
+   & .oe-caption{display:block!important;font-size:12px;color:var(--muted)}
    & .oe-qty{grid-area:qty}
    & .oe-unit{grid-area:unit}
    & .oe-price{grid-area:price}
-   & [data-sales-field=name]{grid-area:field}
+   & #editSalesRows input[data-sales-field=name]{grid-area:field;font-weight:600!important;padding:0 3px!important;margin:0!important;background:transparent!important;border-color:transparent!important}
+   & #editSalesRows input[data-sales-field=name]:focus{background:white!important;border-color:#aaa!important}
    & [data-sales-field=qty]{grid-area:q}
    & [data-sales-field=unit]{grid-area:u}
    & [data-sales-field=price]{grid-area:p}
-   & #editSalesRows .oe-remove{grid-area:remove;color:#933!important;font-size:0!important;justify-self:end;width:auto!important}
-   & .oe-remove:after{content:'移除项目';font-size:13px}
-   & .oe-open .oe-summary small{display:none}
-   & .cost-line:has(>div:first-child strong):has([data-cost-amount]:placeholder-shown):not(:has(.cost-rate)) button[data-action=remove]{display:none!important}
-   & #editSalesRows .oe-open .oe-summary{min-height:38px!important;padding:6px 0!important}
+   & #editSalesRows .oe-remove{grid-area:remove;color:#933!important;font-size:19px!important}
    & .quick-sales{display:grid;grid-template-columns:repeat(3,1fr) 1.45fr;gap:4px}
    & .quick-sales button{padding:3px 0!important;font-size:12px!important;white-space:nowrap}
    & .order-edit-scroll .order-product-pricing-grid input{padding-inline:4px!important}
@@ -122,22 +133,41 @@
   #orderEditModal .oe-more :is(.order-mode-edit-field,.grid>div){grid-column:1/-1!important}
  }
 }
-#orderEditModal .linked-ledger{padding:0 4px;font-size:14px}
-#orderEditModal :is(.cost-columns,.cost-line){display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:6px;align-items:center;overflow-wrap:anywhere;text-align:right}
-#orderEditModal .cost-columns{font-size:12px;color:#666}
-#orderEditModal :is(.cost-columns,.cost-line)>:first-child{text-align:left}
-#orderEditModal .cost-line{padding:8px 0;border-bottom:1px solid #eee}
-#orderEditModal .cost-line small{display:block;color:#666}
-#orderEditModal :is(.cost-actions,.cost-rate){display:flex;grid-column:1/-1;align-items:center;gap:6px;flex-wrap:wrap}
-#orderEditModal .cost-rate input{flex:1}
-#orderEditModal .cost-actions button{min-height:32px;background:#f5f5f6;color:#333;font-size:12px;padding:5px 9px;width:auto;border-radius:8px}
-#orderEditModal .cost-actions button:last-child{margin-left:auto}
-#orderEditModal #costProgress{font-size:12px;color:#555;font-weight:400}
-@media(max-width:600px){
- #orderEditModal .cost-columns{display:none}
- #orderEditModal .cost-line{grid-template-columns:1fr 1fr;text-align:right}
- #orderEditModal .cost-line .cost-sale:before{content:'销售 ';font-size:12px;color:#666}
- #orderEditModal .cost-line b:before{content:'毛利 ';font-size:12px;color:#666}
+@layer editor {
+ #orderEditModal {
+  & .linked-ledger{padding:0!important;border:none!important;font-size:14px}
+  & :is(.cost-columns,.cost-line){display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 112px minmax(0,1fr) 128px;gap:6px 8px;align-items:center;overflow-wrap:anywhere;text-align:right}
+  & .cost-columns,& #costProgress{font-size:12px;color:#666;font-weight:400}
+  & .cost-line{padding:8px 0;border-bottom:1px solid var(--line)}
+  & .cost-title,& .cost-columns>:first-child{text-align:left;min-width:0}
+  & .cost-line small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+  & .cost-entry{display:flex!important;align-items:center;gap:6px;min-width:0;margin:0!important}
+  & .cost-entry span{display:none}
+  & .cost-line .cost-entry input{margin:0!important;padding-inline:5px!important}
+  & .cost-actions,& .cost-rate{display:flex;align-items:center;gap:5px}
+  & .cost-rate{grid-column:1/-1}
+  & .cost-rate input{flex:1}
+  & .cost-actions button,& .cost-line [data-action=ref]{background:#f3f3f5!important;color:#333!important;font-size:13px!important;white-space:nowrap;border:none;border-radius:8px;min-height:40px!important;margin:0!important}
+  & .cost-actions button{padding:0 7px!important}
+  & .cost-line [data-action=ref]{grid-column:1/-1;width:auto;justify-self:start;max-width:100%;white-space:normal;padding:4px 8px}
+  & .cost-line:has(.cost-title strong):has([data-cost-amount]:placeholder-shown):not(:has(.cost-rate)) button[data-action=remove]{display:none!important}
+  & .cost-line:has(.internal) [data-margin]{visibility:hidden}
+ }
+ @media(max-width:699px){
+  #orderEditModal{
+   & .cost-columns{display:none}
+   & .cost-line{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title sale" "title margin" "cost actions";gap:1px 6px;padding:7px 0}
+   & .cost-title{grid-area:title}
+   & .cost-sale{grid-area:sale;font-size:13px}
+   & .cost-sale:not(.internal):before{content:"销售 "}
+   & .cost-line [data-margin]{grid-area:margin;font-size:13px}
+   & .cost-line [data-margin]:before{content:"毛利 "}
+   & .cost-entry{grid-area:cost;max-width:158px;margin-top:5px!important}
+   & .cost-entry span{display:block;flex:none;color:var(--muted);font-size:13px}
+   & .cost-actions{grid-area:actions;margin-top:5px;justify-content:flex-start;min-width:116px}
+   & .cost-rate,& .cost-line [data-action=ref]{margin-top:5px!important}
+  }
+ }
 }
 
 /* One layer for native controls and their visible date/select proxies.

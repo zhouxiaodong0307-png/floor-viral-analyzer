@@ -62,16 +62,16 @@ const costEditor=(()=>{
     (x.orphan?'<small>销售已删除 · 成本保留</small>':'')+'<input aria-label="支出名称" placeholder="支出名称" data-key="name" value="'+escHtml(x.name)+'">';
    const ref=reference(x),id='e'+x.category[0].toUpperCase()+x.category.slice(1)+'CostTotal',first=!assigned.has(id);
    assigned.add(id);
-   const field=(key,title,value,attrs='')=>`<input type="number" min="0" step="any" inputmode="decimal" data-key="${key}" aria-label="${title}" placeholder="${title}" value="${escHtml(value??'')}" ${attrs}>`;
+   const field=(key,title,value,attrs='')=>`<input type="number" min="0" step="any" inputmode="decimal" data-key="${key}" aria-label="${title}" placeholder="${key==='cost'?'未填':title}" value="${escHtml(value??'')}" ${attrs}>`;
    return `<div class="cost-line" data-index="${i}">
-    <div>${label}</div><span class="cost-sale">${x.linked?money(x.sale):'内部支出'}</span>
-    ${field('cost','实际总成本',x.cost,'data-cost-amount '+(first?'id="'+id+'"':''))}
+    <div class="cost-title">${label}</div><span class="cost-sale${x.linked?"":" internal"}">${x.linked?money(x.sale):'内部支出'}</span>
+    <label class="cost-entry"><span>成本</span>${field('cost','实际总成本',x.cost,'data-cost-amount '+(first?'id="'+id+'"':''))}</label>
     <b data-margin></b>
     <div class="cost-actions">
      <button type="button" data-action="mode">${x.unitMode?'收起单价':'按单价'}</button>
-     ${ref!=null?'<button type="button" data-action="ref" data-value="'+ref+'">用成本库 '+money(ref)+'/'+escHtml(x.unit)+'</button>':''}
      <button type="button" data-action="remove">${x.linked?'清空':'删除'}</button>
     </div>
+     ${ref!=null?'<button type="button" data-action="ref" data-value="'+ref+'">用成本库 '+money(ref)+'/'+escHtml(x.unit)+'</button>':''}
     ${x.unitMode?'<div class="cost-rate">'+field('rate','单位成本',x.rate)+' × '+field('quantity','实际数量',x.quantity??x.qty)+'</div>':''}
    </div>`;
   }).join('');
