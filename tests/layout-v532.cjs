@@ -12,6 +12,10 @@ require('./muye-helper.cjs')([320,390,440,700,768,1280,1366],async(p,a,w)=>{
  const sales=p.locator('#eSales'),paid=p.locator('#ePaid'),due=p.locator('#eReceivable');
  const rows=p.locator('#editSalesRows .sale-grid'),costs=p.locator('#linkedCosts .cost-line');
  a.equal(await p.locator('#editAdjustments').evaluate(el=>el.open),false);
+ a.equal(await p.locator('#adjustmentSummary').innerText(),'未调整');
+ a.ok(await p.locator('#oeReturn').isHidden());
+ await sales.fill('24968.6');
+ a.equal(await p.locator('#adjustmentSummary').innerText(),'+¥100');
  for(const [el,v] of [[sales,'24000'],[paid,'12000']]){
   await tap(el);
   a.ok(await el.evaluate(el=>document.activeElement===el&&getComputedStyle(el).opacity==='1'));
@@ -19,10 +23,12 @@ require('./muye-helper.cjs')([320,390,440,700,768,1280,1366],async(p,a,w)=>{
   await el.press('Enter');
  }
  a.equal(await due.inputValue(),'12000');
- a.equal(await p.locator('#adjustmentSummary').innerText(),'优惠 ¥868.6');
+ a.equal(await p.locator('#adjustmentSummary').innerText(),'−¥868.6');
  await tap(p.locator('#editAdjustments summary'));
  await p.locator('#eDiscount').fill('200');
  await p.locator('#eSurcharge').fill('100');
+ a.equal(await p.locator('.oe-money #adjustmentSummary').innerText(),'−¥200 · +¥100');
+ a.equal(await p.locator('.oe-money #oeOriginal').innerText(),'¥24,868.6');
  a.equal(await sales.inputValue(),'24768.6');
  a.equal(await due.inputValue(),'12768.6');
  await paid.fill('30000');

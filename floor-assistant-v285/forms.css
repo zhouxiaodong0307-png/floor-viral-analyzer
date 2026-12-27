@@ -14,7 +14,7 @@
   & .oe-jump{background:none!important;border:0!important;box-shadow:none!important;color:#333!important;font-size:14px!important;width:auto!important;min-height:38px!important;padding:0 6px!important;margin:0 0 0 auto!important}
   & .order-edit-sheet,& .order-edit-sheet *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
   & .order-edit-sheet button:active{transform:none!important}
-  & .oe-totals{display:grid;flex:none;grid-template-columns:repeat(3,minmax(0,1fr));margin:10px var(--pad) 0;padding:10px 0;background:#19191b;border-radius:12px;text-align:center;overflow-wrap:anywhere}
+  & .oe-totals{display:grid;flex:none;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:10px 0;background:#19191b;border-radius:12px;text-align:center;overflow-wrap:anywhere}
   & .oe-totals label{position:relative;display:grid!important;align-items:center;grid-template-rows:auto auto;min-width:0;gap:3px;margin:0!important;text-align:center!important;color:#d8d8da!important;font:inherit;font-size:13px!important;line-height:18px!important}
   & .oe-totals label+label{border-left:1px solid #454548}
   & .oe-totals label:not(:last-child){cursor:text}
@@ -47,19 +47,30 @@
   & .order-edit-basic-row .order-edit-section-head{margin:0 0 -10px!important}
   & :is(.order-mode-edit-hint,#editSalesRows .oe-summary,#editTimelineDetails:not([open]),#editTimelineDetails summary,#ePaymentCheck:not(.warning)){display:none!important}
   & :is(.order-edit-basic-row,.edit-payment-grid,.edit-money-grid,.order-product-grid,.oe-more) label{display:block!important;margin:0!important;font-weight:400!important;font-size:12px!important;line-height:17px!important;color:var(--muted)!important}
-  & .order-edit-scroll :is(input:not([type=date],[type=hidden]),.date-shell,select.sales-unit-select,.ui-select-btn,textarea){
+  & .order-edit-scroll :is(input:not([type=date],[type=hidden],:where(.oe-totals *)),.date-shell,select.sales-unit-select,.ui-select-btn,textarea){
    box-sizing:border-box!important;min-width:0!important;width:100%!important;max-width:100%!important;
    height:var(--field-h)!important;min-height:var(--field-h)!important;max-height:var(--field-h)!important;
    border:1px solid #d9d9de!important;border-radius:8px!important;margin:4px 0 0!important;padding:0 9px!important;
    font-size:var(--field-font)!important;color:var(--ink)!important;background:#fff!important;line-height:normal!important
   }
-  & .order-edit-scroll :is(input,textarea,.date-shell,.ui-select-btn,select):is(:focus,:focus-within){border-color:#333!important;outline:none!important;box-shadow:0 0 0 2px #1111!important}
-  & .order-edit-scroll :is(#eStatus,#eReceivable){background:#f5f5f7!important;border-color:#eeeef0!important}
-  & .order-edit-scroll input[type=number]{text-align:right!important}
+  & .order-edit-scroll :is(input:not(:where(.oe-totals *)),textarea,.date-shell,.ui-select-btn,select):is(:focus,:focus-within){border-color:#333!important;outline:none!important;box-shadow:0 0 0 2px #1111!important}
+  & .order-edit-scroll #eStatus{background:#f5f5f7!important;border-color:#eeeef0!important}
+  & .order-edit-scroll input[type=number]:not(:where(.oe-totals *)){text-align:right!important}
   & .order-edit-scroll .date-shell{padding:0!important}
   & .date-shell-text{padding:0 7px!important;font-size:var(--field-font)!important}
   & .order-edit-scroll .ui-select-btn{padding-right:24px!important;text-align:left!important}
-  & .oe-adjust{margin:10px 0 0;border-top:1px solid var(--line)}
+  & .oe-money{margin:14px 0 0;padding:0;border:0;border-top:1px solid var(--line);min-width:0;font-variant-numeric:tabular-nums}
+  & .oe-money-head,& #oeReturn:not([hidden]){display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+  & .oe-money-head{padding:14px 0 2px}
+  & .oe-money-head strong{font-size:16px;color:var(--ink);white-space:nowrap}
+  & .oe-money-head span{text-align:right;overflow-wrap:anywhere}
+  & .oe-money-head b{color:var(--ink);font-size:15px;font-weight:600}
+  & #oeReturn{padding-bottom:10px}
+  & #oeReturn[hidden]{display:none!important}
+  & #adjustmentSummary.adjusted{font-weight:550;color:var(--ink)}
+  & .oe-adjust{margin:0;border:0}
+  & .oe-adjust summary{-webkit-tap-highlight-color:transparent}
+  & .oe-adjust .edit-money-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin:0!important}
   & .oe-adjust .grid{padding:0 0 10px}
   & #adjustmentSummary{flex:1;text-align:right;font-size:13px;color:var(--muted);font-weight:400;overflow-wrap:anywhere}
   & .oe-more{border-bottom:1px solid var(--line);padding:0 0 4px}
@@ -149,7 +160,7 @@
   & #editCostDetails[open]>summary{border:0!important;border-radius:11px 11px 0 0}
   & #editCostDetails #linkedCosts{background:transparent;padding:5px 0!important}
   & #editCostDetails .cost-totals{background:#fff!important}
-  & #editAdjustments{border-bottom:1px solid var(--line)}
+  & #editAdjustments{border:0}
   & #editCostDetails #costProgress{margin-left:auto;text-align:right;min-width:0}
   & #editCostDetails summary span:first-child{flex:none}
   & #editCostDetails .fold-state{display:none!important}
