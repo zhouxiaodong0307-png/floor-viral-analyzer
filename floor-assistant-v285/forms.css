@@ -11,8 +11,17 @@
   & .modal-head h2{font-size:18px!important;line-height:24px!important;margin:0!important;white-space:nowrap}
   & .modal-actions{border-top:1px solid var(--line)!important;display:grid!important;grid-template-columns:1fr 1fr!important}
   & .modal-actions button{margin:0!important;height:max(42px,var(--field-h))!important;width:100%!important;border-radius:10px!important;font-size:15px!important}
-  & .oe-totals{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 16px;font-size:13px;line-height:18px;color:var(--muted);text-align:right;overflow-wrap:anywhere}
-  & .oe-totals span:last-child{color:var(--ink);font-weight:600}
+  & .oe-jump{background:none!important;border:0!important;box-shadow:none!important;color:#333!important;font-size:14px!important;width:auto!important;min-height:38px!important;padding:0 6px!important;margin:0 0 0 auto!important}
+  & .oe-totals{display:grid;flex:none;grid-template-columns:repeat(3,minmax(0,1fr));margin:10px var(--pad) 0;padding:12px 0;background:#19191b;color:#d8d8da;border-radius:12px;font-size:13px;line-height:1.35;text-align:center;overflow-wrap:anywhere}
+  & .oe-totals span+span{border-left:1px solid #454548}
+  & .oe-totals b{display:block;color:white;font-size:clamp(16px,4.35vw,21px);font-weight:600;margin-top:3px}
+  @media(max-width:520px){
+   & .oe-totals.wide-amounts{grid-template-columns:1fr;gap:3px;padding:8px 12px}
+   & .oe-totals.wide-amounts span{display:flex;justify-content:space-between;align-items:center;border:0}
+   & .oe-totals.wide-amounts b{margin:0;font-size:16px}
+  }
+  &.oe-keyboard .oe-totals{display:none}
+  @media(max-height:500px){& .oe-totals{display:none}}
   & .order-edit-scroll{margin:0!important;padding:14px var(--pad) 18px!important;scroll-padding-block:12px;overscroll-behavior:contain}
   & .grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin:0!important}
   & .grid>div{min-width:0!important;margin:0!important}
@@ -98,9 +107,6 @@
    & .order-edit-sheet{height:100%!important;max-height:100dvh!important;border-radius:0!important}
    & .modal-head{padding-top:max(8px,env(safe-area-inset-top))!important;gap:8px!important}
    & .modal-actions{padding-bottom:max(10px,env(safe-area-inset-bottom))!important}
-   & .oe-totals{flex-direction:column;font-size:12px;line-height:17px}
-   & .oe-totals span:first-child{font-size:14px;color:var(--ink);font-weight:600}
-   & .oe-totals span:last-child{color:var(--muted);font-weight:400}
    & .oe-name,& .oe-spec{grid-column:1/-1!important}
    & .sale-header,& #editSalesRows .sale-grid:not(.oe-open)>:not(.oe-summary),& #editSalesRows [data-sales-subtotal]{display:none!important}
    & #editSalesRows .sale-grid:not(.oe-open){display:block!important;padding:0!important}
@@ -135,37 +141,66 @@
 }
 @layer editor {
  #orderEditModal {
-  & .linked-ledger{padding:0!important;border:none!important;font-size:14px}
-  & :is(.cost-columns,.cost-line){display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 112px minmax(0,1fr) 128px;gap:6px 8px;align-items:center;overflow-wrap:anywhere;text-align:right}
-  & .cost-columns,& #costProgress{font-size:12px;color:#666;font-weight:400}
-  & .cost-line{padding:8px 0;border-bottom:1px solid var(--line)}
-  & .cost-title,& .cost-columns>:first-child{text-align:left;min-width:0}
-  & .cost-line small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
-  & .cost-entry{display:flex!important;align-items:center;gap:6px;min-width:0;margin:0!important}
-  & .cost-entry span{display:none}
-  & .cost-line .cost-entry input{margin:0!important;padding-inline:5px!important}
+  & #editCostDetails[open]{background:#f5f5f7!important;border:none!important;overflow:visible!important}
+  & #editCostDetails[open]>summary{background:none!important;padding:0 12px!important;min-height:41px!important;border:0!important}
+  & #costProgress{font-size:12px;color:var(--muted);font-weight:400}
+  & .edit-cost-fold-body{padding:0 6px 6px!important}
+  & .linked-ledger{padding:0!important;border:none!important;background:none!important;overflow:visible!important;font-size:14px}
+  & #linkedCosts{display:grid;gap:5px}
+  & .cost-line{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) minmax(0,46%);min-width:0;overflow-wrap:anywhere;border-radius:9px;background:#fff;padding:0 10px;gap:0 6px;text-align:right}
+  & .cost-title{min-width:0;text-align:left}
+  & .cost-toggle{display:flex!important;flex-wrap:wrap;align-items:center;align-content:center;min-height:44px!important;height:auto!important;text-align:left!important;margin:0!important;padding:4px 0!important;width:100%!important;font-size:15px!important;line-height:20px!important;white-space:normal!important;color:var(--ink)!important;background:transparent!important;box-shadow:none!important;border:0!important}
+  & .cost-toggle strong{font-weight:600}
+  & .cost-toggle small{width:100%;font-size:12px;color:var(--muted);font-weight:400}
+  & .cost-entry{position:relative;display:flex!important;align-items:center;justify-content:flex-end;min-width:0;margin:0!important;gap:6px;min-height:44px;cursor:text}
+  & .cost-entry .cost-value{font-size:16px;color:var(--ink);font-weight:600;line-height:21px}
+  & .cost-entry .cost-value.empty{font-size:14px;color:var(--muted);font-weight:400}
+  & .cost-line.wide-amount:not(.is-open){grid-template-columns:minmax(0,1fr) 57%}
+  & .cost-line:not(.is-open){
+   & >:not(.cost-title,.cost-entry),& .cost-title input,& small:not(.keep),& .cost-entry span:first-child{display:none!important}
+   & .cost-entry input{position:absolute;inset:0;opacity:0;margin:0!important;height:100%!important;max-height:none!important}
+  }
+  & .cost-line.is-open{
+   grid-template-columns:minmax(0,1fr) 116px;grid-template-areas:"title sale" "title margin" "cost actions";gap:2px 6px;padding-block:6px 9px;box-shadow:inset 0 0 0 1px #d9d9de;
+   & .cost-title{grid-area:title;display:flex;align-items:center}
+   & .cost-toggle{flex:1;min-width:0;display:grid!important;grid-template-columns:auto 1fr;align-items:baseline}
+   & .cost-toggle small{grid-column:2}
+   & .cost-sale,& [data-margin]{font-size:13px}
+   &.wide-amount [data-margin]{font-size:12px}
+   & .cost-toggle:after{content:"";display:block;order:-1;align-self:center;width:6px;height:6px;transform:rotate(45deg);border-left:1.5px solid #666;border-top:1.5px solid #666;margin:5px 7px 0 2px}
+   & .cost-title:has(input) .cost-toggle{flex:0 0 35px}
+   & .cost-title:has(input) strong{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+   & .cost-title:has(input) small{display:none}
+   & .cost-sale{grid-area:sale}
+   & .cost-sale:not(.internal):before{content:"销售 ";color:var(--muted)}
+   & [data-margin]{grid-area:margin}
+   & [data-margin]:before{content:"毛利 ";color:var(--muted)}
+   &:has(.internal) [data-margin]{visibility:hidden}
+   & .cost-entry{grid-area:cost;max-width:158px;justify-content:flex-start}
+   & .cost-entry input{margin:0!important;padding-inline:5px!important}
+   & .cost-entry span:first-child{flex:none;color:var(--muted);font-size:13px}
+   & .cost-value{display:none}
+  }
   & .cost-actions,& .cost-rate{display:flex;align-items:center;gap:5px}
+  & .cost-actions{grid-area:actions;justify-content:flex-end}
   & .cost-rate{grid-column:1/-1}
-  & .cost-rate input{flex:1}
+  & .cost-rate input{flex:1;max-width:138px!important}
   & .cost-actions button,& .cost-line [data-action=ref]{background:#f3f3f5!important;color:#333!important;font-size:13px!important;white-space:nowrap;border:none;border-radius:8px;min-height:40px!important;margin:0!important}
   & .cost-actions button{padding:0 7px!important}
   & .cost-line [data-action=ref]{grid-column:1/-1;width:auto;justify-self:start;max-width:100%;white-space:normal;padding:4px 8px}
-  & .cost-line:has(.cost-title strong):has([data-cost-amount]:placeholder-shown):not(:has(.cost-rate)) button[data-action=remove]{display:none!important}
-  & .cost-line:has(.internal) [data-margin]{visibility:hidden}
+  & .cost-line:not(:has(.internal)):has([data-cost-amount]:placeholder-shown):not(:has(.cost-rate)) button[data-action=remove]{display:none!important}
+  & .linked-ledger .order-product-add{display:block;margin:0 0 0 auto!important;width:auto!important;padding:0 9px!important;font-size:13px!important;color:#414147!important;background:none!important;border:0!important;min-height:36px!important}
+  & .cost-totals{padding:0 10px;border-radius:9px;background:white;font-size:14px;color:var(--ink)}
+  & .cost-totals div{display:flex;justify-content:space-between;align-items:center;min-height:34px}
+  & .cost-totals div+div{border-top:1px solid var(--line)}
+  & .cost-totals b{font-size:15px;font-weight:600}
+  & .edit-cost-grid>div{display:flex;align-items:center;justify-content:space-between;padding:4px 8px 0}
+  & .edit-cost-grid>div label{margin:0!important}
+  & .order-edit-scroll .edit-cost-grid .ui-select-btn{width:130px!important}
  }
- @media(max-width:699px){
-  #orderEditModal{
-   & .cost-columns{display:none}
-   & .cost-line{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title sale" "title margin" "cost actions";gap:1px 6px;padding:7px 0}
-   & .cost-title{grid-area:title}
-   & .cost-sale{grid-area:sale;font-size:13px}
-   & .cost-sale:not(.internal):before{content:"销售 "}
-   & .cost-line [data-margin]{grid-area:margin;font-size:13px}
-   & .cost-line [data-margin]:before{content:"毛利 "}
-   & .cost-entry{grid-area:cost;max-width:158px;margin-top:5px!important}
-   & .cost-entry span{display:block;flex:none;color:var(--muted);font-size:13px}
-   & .cost-actions{grid-area:actions;margin-top:5px;justify-content:flex-start;min-width:116px}
-   & .cost-rate,& .cost-line [data-action=ref]{margin-top:5px!important}
+ @media(min-width:700px){
+  #orderEditModal .cost-line.is-open{
+   grid-template-columns:minmax(0,1fr) 155px 132px minmax(110px,auto);grid-template-areas:"title cost actions sale" "title cost actions margin";column-gap:12px;
   }
  }
 }

@@ -5,6 +5,7 @@ require('./muye-helper.cjs')([320,768,1280],async(p,assert)=>{
  });
  const rows=p.locator('#linkedCosts .cost-line');
  assert.equal(await rows.count(),5);
+ await rows.first().locator('[data-action=toggle]').click();
  await rows.first().locator('[data-action=ref]').click();
  const amount=i=>rows.nth(i).locator('[data-cost-amount]');
  assert.equal(await amount(0).inputValue(),'7582.5');

@@ -55,17 +55,26 @@ const costEditor=(()=>{
   if(match&&(!match.unit||match.unit===x.unit)&&present(match.value))return +match.value;
   return null;
  }
- function render(){
+ function select(row){
+  for(const r of host.children){
+   r.classList.toggle('is-open',r===row);
+   r.querySelector('[data-action=toggle]').setAttribute('aria-expanded',String(r===row));
+  }
+ }
+ function render(open=-1){
   const assigned=new Set();
   host.innerHTML=lines.map((x,i)=>{
-   const label=x.linked?'<strong>'+escHtml(x.name)+'</strong><small>'+escHtml([x.spec,x.qty+x.unit].filter(Boolean).join(' · '))+'</small>':
-    (x.orphan?'<small>销售已删除 · 成本保留</small>':'')+'<input aria-label="支出名称" placeholder="支出名称" data-key="name" value="'+escHtml(x.name)+'">';
+   const detail=x.linked?[x.spec,x.qty+x.unit].filter(Boolean).join(' · '):x.orphan?'销售已删除 · 成本保留':'';
+   const disambiguate=x.orphan||lines.some(y=>y!==x&&y.name===x.name);
+   const label=`<button type="button" class="cost-toggle" data-action="toggle" aria-expanded="false">
+    <strong></strong>${detail?'<small class="'+(disambiguate?'keep':'')+'">'+escHtml(detail)+'</small>':''}</button>
+    ${x.linked?'':'<input aria-label="支出名称" placeholder="支出名称" data-key="name" value="'+escHtml(x.name)+'">'}`;
    const ref=reference(x),id='e'+x.category[0].toUpperCase()+x.category.slice(1)+'CostTotal',first=!assigned.has(id);
    assigned.add(id);
    const field=(key,title,value,attrs='')=>`<input type="number" min="0" step="any" inputmode="decimal" data-key="${key}" aria-label="${title}" placeholder="${key==='cost'?'未填':title}" value="${escHtml(value??'')}" ${attrs}>`;
    return `<div class="cost-line" data-index="${i}">
     <div class="cost-title">${label}</div><span class="cost-sale${x.linked?"":" internal"}">${x.linked?money(x.sale):'内部支出'}</span>
-    <label class="cost-entry"><span>成本</span>${field('cost','实际总成本',x.cost,'data-cost-amount '+(first?'id="'+id+'"':''))}</label>
+    <label class="cost-entry"><span>成本</span><span class="cost-value" aria-hidden="true"></span>${field('cost','实际总成本',x.cost,'data-cost-amount '+(first?'id="'+id+'"':''))}</label>
     <b data-margin></b>
     <div class="cost-actions">
      <button type="button" data-action="mode">${x.unitMode?'收起单价':'按单价'}</button>
@@ -75,6 +84,7 @@ const costEditor=(()=>{
     ${x.unitMode?'<div class="cost-rate">'+field('rate','单位成本',x.rate)+' × '+field('quantity','实际数量',x.quantity??x.qty)+'</div>':''}
    </div>`;
   }).join('');
+  select(host.children[open]);
   summary();
  }
  function signature(){return JSON.stringify(lines.map(({unitMode,...x})=>x))}
@@ -108,9 +118,17 @@ const costEditor=(()=>{
   $('eServiceCostSummary').textContent=money(cost);
   $('eServiceProfitSummary').textContent=money(sale-cost);
   $('eServiceProfitSummary').parentElement.dataset.profitBand=orderProfitBandV510(sale,sale-cost,confirmed);
-  $('eServiceProfitLabel').textContent=confirmed?'订单利润':'暂估利润';
+  $('eServiceProfitLabel').textContent=confirmed?'毛利':'暂估毛利';
+  $('eMarginLabel').textContent=confirmed?'毛利率':'暂估毛利率';
+  $('eMarginSummary').textContent=sale>0?((sale-cost)*100/sale).toFixed(2)+'%':'—';
   [...host.children].forEach((r,i)=>{
-   const x=lines[i];r.querySelector('[data-margin]').textContent=x.linked&&present(x.cost)?money(x.sale-x.cost):'—';
+   const x=lines[i],name=x.name||'未命名支出',value=r.querySelector('.cost-value');
+   r.querySelector('strong').textContent=name;
+   r.querySelector('[data-cost-amount]').setAttribute('aria-label',name+'实际总成本');
+   value.textContent=present(x.cost)?money(x.cost).replace(/^¥/,'')+'元':'未填';
+   value.classList.toggle('empty',!present(x.cost));
+   r.classList.toggle('wide-amount',value.textContent.length>11);
+   r.querySelector('[data-margin]').textContent=x.linked&&present(x.cost)?money(x.sale-x.cost):'—';
   });
  }
  function calculate(x){
@@ -129,17 +147,26 @@ const costEditor=(()=>{
   if(present(x.cost))r.querySelector('[data-action=ref]')?.remove();
   summary();
  });
+ host.addEventListener('focusin',e=>{
+  if(e.target.matches('input'))select(e.target.closest('.cost-line'));
+ });
  host.addEventListener('click',e=>{
-  const el=e.target,a=el.dataset.action;if(!a)return;
+  const el=e.target.closest('[data-action]'),a=el?.dataset.action;if(!a)return;
+  if(a==='toggle'){
+   const row=el.closest('.cost-line');
+   select(row.classList.contains('is-open')?null:row);
+   row.scrollIntoView({block:'nearest',behavior:'instant'});
+   return;
+  }
   const i=+el.closest('.cost-line').dataset.index,x=lines[i];
   if(a==='remove'){
    if(present(x.cost)&&!confirm('移除此项实际成本？客户收费保持不变。'))return;
    if(x.linked)Object.assign(x,{cost:null,rate:null,quantity:x.qty});else lines.splice(i,1);
   }else if(a==='mode'){x.unitMode=!x.unitMode}
   else if(a==='ref'){x.rate=+el.dataset.value;x.quantity=x.qty;calculate(x);x.unitMode=true}
-  render();
+  render(a==='remove'&&!x.linked?-1:i);
  });
- fold.addEventListener('toggle',()=>{if(active)localStorage.setItem(pref,fold.open?'1':'0')});
+ fold.addEventListener('toggle',()=>{if(!fold.open)select(null);if(active)localStorage.setItem(pref,fold.open?'1':'0')});
  $('eCostStatus').addEventListener('change',()=>{statusChanged=true;summary()});
  return {
   reset(){active=false},
@@ -150,11 +177,15 @@ const costEditor=(()=>{
    active=true;fold.open=localStorage.getItem(pref)==='1';render();
   },
   sync(){if(active){reconcile();render()}},summary:refresh,
-  add(){extra();render();host.lastElementChild.querySelector('input').focus()},
+  add(){extra();render(lines.length-1);host.lastElementChild.querySelector('input').focus()},
   read(o){
    refresh();
    if([...host.querySelectorAll('input')].some(el=>!el.validity.valid)||lines.some(x=>!x.name.trim()||['cost','rate','quantity'].some(k=>present(x[k])&&(!Number.isFinite(+x[k])||+x[k]<0)))){
-    fold.open=true;alert('请检查支出名称、成本和数量，金额与数量不能为负。');return null;
+    fold.open=true;
+    const invalid=host.querySelector('input:invalid')||host.children[lines.findIndex(x=>!x.name.trim())]?.querySelector('[data-key=name]');
+    if(invalid)select(invalid.closest('.cost-line'));
+    invalid?.focus();
+    alert('请检查支出名称、成本和数量，金额与数量不能为负。');return null;
    }
    const result=state();
    if(result.unchanged)result.b=getCostBreakdown(o);
