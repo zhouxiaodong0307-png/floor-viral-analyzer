@@ -55,7 +55,18 @@ const costEditor=(()=>{
   if(match&&(!match.unit||match.unit===x.unit)&&present(match.value))return +match.value;
   return null;
  }
+ let draftId=null;
+ function discardEmpty(keep){
+  const i=lines.findIndex(x=>x.id===draftId);
+  if(!draftId||i<0||host.children[i]===keep)return;
+  const x=lines[i];
+  if(x.name.trim()||present(x.cost)||present(x.rate)||x.quantity!==undefined||host.children[i].querySelector('input:invalid'))return;
+  lines.splice(i,1);host.children[i].remove();draftId=null;
+  [...host.children].forEach((r,j)=>r.dataset.index=j);
+  summary();
+ }
  function select(row){
+  discardEmpty(row);
   for(const r of host.children){
    r.classList.toggle('is-open',r===row);
    r.querySelector('[data-action=toggle]').setAttribute('aria-expanded',String(r===row));
@@ -106,7 +117,7 @@ const costEditor=(()=>{
   const unchanged=initial===signature()&&!statusChanged;
   let status=$('eCostStatus').value;
   if(unchanged)status=originalStatus;
-  else if(count<total)status=count?'partial':'missing';
+  else if(count<total&&(!statusChanged||status==='complete'))status=count?'partial':'missing';
   else if(count&&!statusChanged)status='complete';
   return {b,count,total,status,unchanged};
  }
@@ -124,8 +135,8 @@ const costEditor=(()=>{
   const {b,count,total,status}=state(),cost=costTotal(b),sale=+$('eSales').value;
   const confirmed=count===total&&status==='complete';
   if($('eCostStatus').value!==status){$('eCostStatus').value=status;syncUiSelectButton($('eCostStatus'))}
-  $('costProgress').textContent='已填写 '+count+'/'+total+(confirmed?'':' · 利润未确认');
-  $('nextMissing').hidden=count===total;
+  $('costProgress').textContent='已填 '+count+'/'+total+(confirmed?'':' · 待确认');
+  syncUiSelectButton($('eCostStatus'));
   $('eServiceChargeSummary').textContent=money(sale);
   $('eServiceCostSummary').textContent=money(cost);
   $('eServiceProfitSummary').textContent=money(sale-cost);
@@ -209,7 +220,7 @@ const costEditor=(()=>{
   }
   if(a==='mode'||a==='ref')orderEditor.keepVisible(host.children[i]);
  });
- $('nextMissing').addEventListener('click',()=>{
+ function nextMissing(){
   const start=Number(host.querySelector('.is-open')?.dataset.index??-1);
   for(let n=1;n<=lines.length;n++){
    const i=(start+n)%lines.length;
@@ -221,11 +232,11 @@ const costEditor=(()=>{
    else row.querySelector('.cost-result').focus({preventScroll:true});
    return;
   }
- });
+ }
  fold.addEventListener('toggle',()=>{if(!fold.open)select(null);if(active)localStorage.setItem(pref,fold.open?'1':'0')});
  $('eCostStatus').addEventListener('change',()=>{statusChanged=true;summary()});
  return {
-  prepareInput,reset(){active=false},
+  prepareInput,nextMissing,hasMissing:()=>lines.some(x=>!present(x.cost)),reset(){active=false;draftId=null},
   start(o,b){
    lines=Array.isArray(o.costLines)?structuredClone(o.costLines):[];
    reconcile();if(!o.costLines)migrate(o,b);
@@ -242,8 +253,8 @@ const costEditor=(()=>{
   },summary:refresh,
   add(){
    const empty=lines.findIndex(x=>!x.linked&&!x.name.trim()&&!present(x.cost)&&!present(x.rate));
-   const anchor=$('addExpense').getBoundingClientRect().top;
-   if(empty<0){extra();render(lines.length-1)}
+   const anchor=host.getBoundingClientRect().bottom;
+   if(empty<0){extra();draftId=lines.at(-1).id;render(lines.length-1)}
    else select(host.children[empty]);
    const row=empty<0?host.lastElementChild:host.children[empty];
    if(empty<0){
@@ -254,7 +265,7 @@ const costEditor=(()=>{
    if(!matchMedia('(pointer:coarse)').matches)row.querySelector('[data-key=name]').focus({preventScroll:true});
   },
   read(o){
-   refresh();
+   refresh();discardEmpty();
    if([...host.querySelectorAll('input')].some(el=>!el.validity.valid)||lines.some(x=>!x.name.trim()||['cost','rate','quantity'].some(k=>present(x[k])&&(!Number.isFinite(+x[k])||+x[k]<0)))){
     fold.open=true;
     const invalid=host.querySelector('input:invalid')||host.children[lines.findIndex(x=>!x.name.trim())]?.querySelector('[data-key=name]');

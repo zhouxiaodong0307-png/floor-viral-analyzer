@@ -1,7 +1,7 @@
 require('./muye-helper.cjs')([320,390,440,768,1280],async(p,a,w)=>{
  const tap=async el=>w<1100?el.tap():el.click();
  const root=p.locator('#orderEditModal'),sales=root.locator('.oe-charges'),fold=root.locator('#editCostDetails');
- const rows=fold.locator('.cost-line'),add=fold.locator('#addExpense'),body=root.locator('.order-edit-scroll');
+ const rows=fold.locator('.cost-line'),add=async()=>{await tap(fold.locator('#costActions'));await tap(p.locator('#addExpense'))},body=root.locator('.order-edit-scroll');
  const top=async el=>el.evaluate(n=>n.getBoundingClientRect().top);
  await p.evaluate(()=>{
   const order=structuredClone(fixture);
@@ -16,13 +16,13 @@ require('./muye-helper.cjs')([320,390,440,768,1280],async(p,a,w)=>{
  await tap(rows.first().locator('.cost-arrow'));
  a.ok(await rows.first().evaluate(r=>r.classList.contains('is-open')&&!document.activeElement.matches('input')));
  await tap(rows.first().locator('.cost-result'));
- await body.evaluate(s=>{s.scrollTop+=s.querySelector('#addExpense').getBoundingClientRect().top-s.getBoundingClientRect().top-s.clientHeight*.46});
+ await body.evaluate(s=>{s.scrollTop+=s.querySelector('.cost-totals').getBoundingClientRect().top-s.getBoundingClientRect().top-s.clientHeight*.46});
  a.ok(Math.abs(await top(fold.locator('summary'))-await top(body))<3);
  const n=await rows.count();
- await tap(add);a.equal(await rows.count(),n+1);
+ await add();a.equal(await rows.count(),n+1);
  const last=rows.last(),name=last.locator('[data-key=name]');
  if(w<1100)a.ok(await name.evaluate(el=>document.activeElement!==el));
- await tap(add);a.equal(await rows.count(),n+1);
+ await add();a.equal(await rows.count(),n+1);
  await tap(name);await name.fill('运费');
  const keyboard=async height=>{
   await p.evaluate(h=>{

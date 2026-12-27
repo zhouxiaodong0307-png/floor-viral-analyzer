@@ -1,0 +1,38 @@
+require('./muye-helper.cjs')([320,390,440,768,1024,1280],async(p,a,w)=>{
+ p.setDefaultTimeout(5500);
+ const tap=async sel=>{const el=p.locator(sel);await (w<=1024?el.tap():el.click())};
+ const open=async()=>p.evaluate(()=>openOrderEdit(fixture.id));
+ const menu='dialog.order-actions',status='#costStateText',save='#orderEditModal .modal-actions .primary';
+ const rows=p.locator('#linkedCosts .cost-line');
+ await open();await tap('.oe-jump');
+ a.equal(await p.locator('.quick-sales,.cost-tools,#eCostStatus + .ui-select-btn').count(),0);
+ a.ok(await p.evaluate(()=>{
+  const btn=$('costStateText'),label=btn.previousElementSibling,b=getComputedStyle(btn),l=getComputedStyle(label);
+  return b.fontSize===l.fontSize&&b.fontWeight===l.fontWeight&&b.color===l.color&&b.borderTopWidth==='0px'&&b.backgroundColor==='rgba(0, 0, 0, 0)'&&b.boxShadow==='none'&&Math.abs(btn.getBoundingClientRect().bottom+btn.getBoundingClientRect().top-label.getBoundingClientRect().top-label.getBoundingClientRect().bottom)<2;
+ }));
+ await tap(status);
+ a.equal(await p.locator(menu+' button').count(),3);
+ a.ok(await p.locator(menu+' button').last().isDisabled());
+ await tap(menu+' button:first-child');
+ a.equal(await p.locator(status).innerText(),'成本待补');
+ const n=await rows.count();
+ await tap('#costActions');await tap('#addExpense');
+ a.equal(await rows.count(),n+1);
+ await tap('#linkedCosts .is-open .cost-result');
+ a.equal(await rows.count(),n);
+ await tap('#costActions');await tap('#addExpense');
+ await tap(save);await open();
+ a.equal(await rows.count(),n);
+ a.equal(await p.locator(status).innerText(),'成本待补');
+ await tap('#costActions');await tap('#addExpense');
+ await p.locator('#linkedCosts .is-open [data-key=name]').fill('运费');
+ await p.locator('#linkedCosts .is-open [data-cost-amount]').fill('0');
+ await tap(save);await open();
+ a.equal(await rows.last().locator('.cost-value').textContent(),'0元');
+ await tap('#editSalesToggle');
+ a.ok(await p.locator(menu).evaluate(el=>{const b=el.getBoundingClientRect();return b.left>=0&&b.top>=0&&b.right<=innerWidth&&b.bottom<=innerHeight}));
+ await tap(menu+' button:last-child');
+ a.ok(await p.locator('#editSalesRows .oe-open [data-sales-field=name]').isVisible());
+ await tap('#orderEditModal .modal-actions .secondary');
+ a.equal(await p.evaluate(()=>orders()[0].sales),24868.6);
+});

@@ -72,7 +72,7 @@
   & .oe-more .ui-select-btn{font-weight:400!important}
   & .oe-summary i,& :is(.oe-more,.oe-adjust,#editCostDetails) summary:after{content:"";display:block;width:7px;height:7px;border-right:1.5px solid #777;border-bottom:1.5px solid #777;transform:rotate(45deg);margin:0 5px 4px 2px;flex:none}
   & .oe-summary[aria-expanded=true] i,& :is(.oe-more,.oe-adjust,#editCostDetails)[open] summary:after{transform:rotate(225deg);margin-top:7px}
-  & :is(.order-edit-section-head,.quick-sales,.note-title,.order-product-subtotal) button,& #editSalesToggle{
+  & :is(.order-edit-section-head,.note-title,.order-product-subtotal) button,& #editSalesToggle{
    font-size:13px!important;line-height:18px!important;border:0!important;width:auto!important;background:transparent!important;color:#414147!important;padding:4px 6px!important;margin:0!important;min-height:38px!important;box-shadow:none!important;font-weight:500!important
   }
   & .oe-subtotal[hidden]{display:none!important}
@@ -109,8 +109,6 @@
   & .sale-grid :is(input,select){display:block!important;margin:0!important;padding:0 6px!important;appearance:auto}
   & .sale-grid select{padding:0 2px!important}
   & .sale-grid .oe-remove{background:transparent!important;color:#933!important;width:100%!important;padding:0!important;height:40px!important;border:0!important;margin:0!important}
-  & .quick-sales{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0 0}
-  & .quick-sales button{background:#f4f4f6!important;border-radius:8px!important}
    & .sale-header,& #editSalesRows .sale-grid:not(.oe-open)>:not(.oe-summary),& #editSalesRows [data-sales-subtotal]{display:none!important}
    & #editSalesRows .sale-grid:not(.oe-open){display:block!important;padding:0 10px!important}
    & #editSalesRows .oe-summary{display:flex!important;grid-area:summary}
@@ -152,7 +150,6 @@
   & #editCostDetails .oe-kind{background:#ffffff21;color:#fff}
   & #editCostDetails[open]>summary{border:0!important;border-radius:11px 11px 0 0}
   & #editCostDetails #linkedCosts{background:transparent;padding:5px 0!important}
-  & #editCostDetails #addExpense{margin:0 auto!important;display:block;width:100%!important;background:transparent!important;min-height:40px!important}
   & #editCostDetails .cost-totals{background:#fff!important}
   & #editAdjustments{border-bottom:1px solid var(--line)}
   & #editCostDetails #costProgress{margin-left:auto;text-align:right;min-width:0}
@@ -177,8 +174,6 @@
    & .modal-head{padding-top:max(8px,env(safe-area-inset-top))!important;gap:8px!important}
    & .modal-actions{padding-bottom:max(10px,env(safe-area-inset-bottom))!important}
    & .oe-name,& .oe-spec{grid-column:1/-1!important}
-   & .quick-sales{gap:5px}
-   & .quick-sales button{padding:3px 8px!important;font-size:13px!important;white-space:nowrap}
    & .order-edit-scroll .order-product-pricing-grid input{padding-inline:4px!important}
   }
  }
@@ -304,14 +299,12 @@
   @media(max-width:355px){
    & #linkedCosts .cost-line.is-open .unit-price:before{display:none}
   }
-  & .linked-ledger .order-product-add{display:block;margin:0 0 0 auto!important;width:auto!important;padding:0 9px!important;font-size:13px!important;color:#414147!important;background:none!important;border:0!important;min-height:36px!important}
   & .cost-totals{padding:0 10px;border-radius:9px;background:white;font-size:14px;color:var(--ink)}
   & .cost-totals div{display:flex;justify-content:space-between;align-items:center;min-height:34px}
   & .cost-totals div+div{border-top:1px solid var(--line)}
   & .cost-totals b{font-size:15px;font-weight:600}
   & .edit-cost-grid>div{display:flex;align-items:center;justify-content:space-between;padding:4px 8px 0}
   & .edit-cost-grid>div label{margin:0!important}
-  & .order-edit-scroll .edit-cost-grid .ui-select-btn{width:130px!important}
  }
  @media(min-width:700px) and (max-width:1023px),(min-width:1024px) and (orientation:portrait){
   #orderEditModal #linkedCosts .cost-line.is-open{
@@ -418,21 +411,8 @@
    &:where(:not(:has(small:not(:empty)))) strong{grid-row:1/3}
    row-gap:0!important
   }
-  & .oe-layout .quick-sales{align-items:center;padding-top:6px}
-  & .quick-sales button,& .oe-repeat summary{font-weight:500!important}
-  & .oe-repeat{margin:0;padding:0;border:0;background:none;min-width:0}
-  & .oe-repeat:not(:has(button)){display:none}
-  & .oe-repeat summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:8px;color:#4c4c53;font-size:13px;min-height:38px;padding:0 8px}
-  & .oe-repeat summary::-webkit-details-marker{display:none}
-  & .oe-repeat summary:after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin-top:-3px}
-  & .oe-repeat[open] summary:after{transform:rotate(225deg);margin-top:3px}
-  & .oe-repeat[open] button{margin:2px!important}
   & .oe-summary .oe-count,& .oe-summary .oe-rate{font-variant-numeric:tabular-nums}
   & .cost-columns,& .cost-sale,& .cost-profit{display:none}
-  & #editCostDetails .cost-tools{display:flex;align-items:center;justify-content:space-around}
-  & #editCostDetails .cost-tools button{flex:1;margin:0!important;min-height:40px!important;width:auto!important}
-  & #editCostDetails #nextMissing[hidden]{display:none!important}
-  & #editCostDetails #nextMissing{border-left:1px solid #d7d8dd!important;border-radius:0!important}
   & #linkedCosts .cost-entry .cost-value.empty{background:#fff4e4;color:#895113;font-size:13px!important;border-radius:5px;padding:2px 7px;font-weight:500}
   & #linkedCosts .loss :is(.cost-profit,[data-margin]),& #linkedCosts .loss:not(.by-unit) .cost-result span{color:#a02e28!important}
   & #editCostDetails .cost-totals div:first-of-type{color:#61616a}
@@ -532,5 +512,44 @@
    & #editSalesRows .oe-summary.long-numbers .oe-rate:before{content:"×"}
    & #editSalesRows .oe-summary.long-numbers .oe-rate{font-size:12px}
   }
+ }
+}
+@layer editor {
+ #orderEditModal{
+  & #editCostDetails #eCostStatus[hidden],& #editCostDetails:not([open]) #costActions{display:none!important}
+  & #editCostDetails .edit-cost-grid>div{padding:0 10px!important}
+  & #editCostDetails .edit-cost-grid label,& #editCostDetails #costStateText,& #editCostDetails #costActions,& .oe-charges #editSalesToggle{
+   font:400 13px/18px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif!important;
+   color:#55565d!important;margin:0!important;padding:0!important;white-space:nowrap
+  }
+  & #editCostDetails :is(#costStateText,#costActions),& .oe-charges #editSalesToggle{
+   background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;
+   width:auto!important;min-width:44px!important;min-height:40px!important;height:auto!important;cursor:pointer;
+   display:flex!important;align-items:center;justify-content:flex-end!important;text-align:right!important
+  }
+  & #editCostDetails #costActions{color:white!important;justify-content:center!important}
+  & #editCostDetails #costStateText{margin-left:auto!important}
+  & .oe-charges #editSalesToggle{margin-left:auto!important}
+  & #editCostDetails .cost-totals{margin-top:3px}
+  & #editCostDetails .edit-cost-fold-body{padding-bottom:0!important}
+  & #editCostDetails #costProgress{white-space:nowrap}
+ }
+ @media(max-width:365px){
+  #orderEditModal #editCostDetails>summary{gap:2px;padding:0 6px!important}
+  #orderEditModal #editCostDetails[open] #costProgress{font-size:11px}
+ }
+ dialog.order-actions{
+  position:fixed;inset:auto;margin:0;padding:3px 12px;width:196px;max-width:calc(100vw - 24px);box-sizing:border-box;
+  background:#fff;color:#1b1b1e;border:1px solid #e5e5e9;border-radius:13px;box-shadow:0 6px 24px #0002;
+  overflow:auto;overscroll-behavior:contain;
+  &::backdrop{background:rgb(0 0 0/.1)}
+  & button{display:flex!important;justify-content:space-between;align-items:center;min-height:44px!important;
+   font-size:15px!important;font-weight:400!important;color:#1b1b1e!important;background:none!important;padding:0 3px!important;
+   text-align:left!important;border:0!important;margin:0!important;border-radius:0!important;width:100%!important;box-shadow:none!important}
+  & button+button{border-top:1px solid #eeeef0!important}
+  & small{font-size:12px;color:#68686e}
+  & button:disabled{opacity:.55}
+  & button:focus-visible{outline:2px solid #555;outline-offset:-2px}
+  & button:active{background:#f4f4f6!important}
  }
 }
