@@ -221,6 +221,7 @@
     el=document.getElementById(target)||document.getElementById('eSales');
   }
   if(!el)return;
+  orderEditor.reveal(el);
   requestAnimationFrame(()=>{
     if(!el.isConnected)return;
     try{el.scrollIntoView({block:'center',behavior:'instant'});}catch(_){}

@@ -1,52 +1,126 @@
 :root{--field-h:36px;--field-font:14px;--field-gap:8px;--section-gap:12px}
 @media(max-width:700px),(pointer:coarse){:root{--field-h:44px;--field-font:16px}}
-#orderEditModal .order-edit-sheet{width:min(820px,100%)!important;max-width:100%!important}
-#orderEditModal .order-edit-scroll .grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--field-gap)!important}
-#orderEditModal .order-edit-scroll .wide{grid-column:1/-1!important}
-#orderEditModal .order-edit-scroll :is(label,.sale-header){font-size:12px!important;line-height:16px!important;color:#616161;margin:0!important}
-#orderEditModal .order-edit-scroll :is(input:not([type=date],[type=hidden]),.date-shell,select.sales-unit-select,.ui-select-btn,textarea):not(.edit-fixed-cost-name){
- box-sizing:border-box!important;min-width:0!important;width:100%!important;max-width:100%!important;
- height:var(--field-h)!important;min-height:var(--field-h)!important;max-height:var(--field-h)!important;
- border:1px solid #d9d9dc!important;border-radius:8px!important;margin:4px 0 0!important;padding:0 9px!important;
- font-size:var(--field-font)!important;color:#171717;background:#fff;line-height:normal!important
-}
-#orderEditModal .order-edit-scroll .order-edit-basic-row .date-shell{padding:0!important}
-#orderEditModal .order-edit-scroll .order-edit-basic-row>div:not(.order-mode-edit-hint){display:flex;flex-direction:column;justify-content:flex-start}
-#orderEditModal .order-edit-scroll .order-edit-section-head{flex-direction:row!important;justify-content:space-between!important;align-items:center!important;grid-column:1/-1}
-#orderEditModal .order-edit-scroll input[type=number]{text-align:right;appearance:textfield}
-#orderEditModal .order-edit-scroll input[type=number]::-webkit-inner-spin-button{appearance:none}
-#orderEditModal .order-edit-scroll .order-mode-edit-hint{display:none}
-#orderEditModal #editProductRows .edit-product-card{margin:0 0 6px!important;padding:8px!important;border:1px solid #e3e3e5!important;border-radius:10px!important;background:white}
-#orderEditModal #editProductRows :is(.order-product-head,.order-product-subtotal){margin:0!important;padding:0!important;min-height:26px!important}
-#orderEditModal #editProductRows .order-product-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
-#orderEditModal #editProductRows .order-product-pricing-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-column:1/-1;gap:6px!important}
-#orderEditModal #editSalesPanel .sale-grid{display:grid;grid-template-columns:minmax(130px,2fr) minmax(76px,1fr) 74px minmax(76px,1fr) minmax(90px,1fr) 40px;align-items:center;gap:6px;padding:3px 0}
-#orderEditModal #editSalesPanel .sale-grid:focus-within{background:#f2f2f3}
-#orderEditModal #editSalesPanel .sale-grid :is(input,select){display:block!important;padding:0 6px!important;margin:0!important;appearance:auto}
-#orderEditModal #editSalesPanel b{text-align:right;font-size:14px;overflow-wrap:anywhere}
-#orderEditModal .quick-sales,.note-title,.amount-lines>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-#orderEditModal .quick-sales{margin:6px 0}
-#orderEditModal :is(.quick-sales,.sale-grid,.note-title) button,#orderEditModal #editSalesToggle{background:#f4f4f5;color:#242424;border:0;border-radius:8px;width:auto;padding:5px 9px;min-height:34px;font-size:13px}
-#orderEditModal .sale-grid button{font-size:20px}
-#orderEditModal :is(.note-title,.amount-lines>div){justify-content:space-between}
-#orderEditModal .amount-lines{font-size:14px;line-height:1.9;margin:12px 0 8px;border-top:1px solid #ddd;padding-top:8px}
-#orderEditModal #timelineButton{background:none;color:#555;text-decoration:underline}
-#orderEditModal #editTimelineDetails:not([open]),#orderEditModal #editTimelineDetails summary,#orderEditModal #ePaymentCheck:not(.warning){display:none!important}
-#orderEditModal .order-edit-scroll #eNote{max-height:none!important;padding:8px!important;field-sizing:content;height:auto!important}
-#orderEditModal .order-edit-sheet>.modal-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
-#orderEditModal .order-edit-sheet>.modal-actions button{width:100%!important;height:max(40px,var(--field-h))!important;min-height:0!important;margin:0!important}
-@media(min-width:760px){
- #orderEditModal #editProductRows .order-product-grid{grid-template-columns:1fr 1fr 2fr!important}
- #orderEditModal #editProductRows .order-product-pricing-grid{grid-column:auto!important}
-}
-@media(max-width:655px){
- #orderEditModal #editSalesPanel .sale-header{display:none}
- #orderEditModal #editSalesPanel .sale-grid[data-sales-row]{grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr) 38px;grid-template-areas:"name name sum del" "qty unit price price";padding:6px 0;border-bottom:1px solid #eee}
- #editSalesRows [data-sales-field=name]{grid-area:name}
- #editSalesRows [data-sales-subtotal]{grid-area:sum}
- #editSalesRows [data-sales-field=price]{grid-area:price}
- #editSalesRows button{grid-area:del}
- #orderEditModal #editSalesPanel .sale-grid select{padding:0 3px!important}
+@layer editor {
+ #orderEditModal{
+  --pad:20px;overflow:clip!important;
+  top:var(--editor-top,0px)!important;bottom:auto!important;height:100vh!important;height:var(--editor-height,100dvh)!important;box-sizing:border-box!important;--line:#e7e7ea;--ink:#18181b;--muted:#66666e;
+  padding:12px!important;align-items:center!important;font-variant-numeric:tabular-nums;
+  & .order-edit-sheet{width:min(840px,100%)!important;max-width:100%!important;overflow:clip!important;height:min(920px,95dvh)!important;max-height:100%!important;padding:0!important;border-radius:18px!important;background:white!important;color:var(--ink)}
+  & .modal-head,& .modal-actions{display:flex!important;align-items:center!important;gap:12px!important;padding:10px var(--pad)!important;margin:0!important;box-shadow:none!important;background:white!important}
+  & .modal-head{border-bottom:1px solid var(--line)!important}
+  & .modal-head h2{font-size:18px!important;line-height:24px!important;margin:0!important;white-space:nowrap}
+  & .modal-actions{border-top:1px solid var(--line)!important;display:grid!important;grid-template-columns:1fr 1fr!important}
+  & .modal-actions button{margin:0!important;height:max(42px,var(--field-h))!important;width:100%!important;border-radius:10px!important;font-size:15px!important}
+  & .oe-totals{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 16px;font-size:13px;line-height:18px;color:var(--muted);text-align:right;overflow-wrap:anywhere}
+  & .oe-totals span:last-child{color:var(--ink);font-weight:600}
+  & .order-edit-scroll{margin:0!important;padding:14px var(--pad) 18px!important;scroll-padding-block:12px;overscroll-behavior:contain}
+  & .grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin:0!important}
+  & .grid>div{min-width:0!important;margin:0!important}
+  & :is(.wide,.edit-products-wrap,.order-edit-section-head){grid-column:1/-1!important}
+  & :is(.order-edit-section-head,.oe-heading){display:flex!important;justify-content:space-between!important;align-items:center!important;padding:0!important;margin:12px 0 0!important;min-height:40px!important;font-size:16px!important;font-weight:650!important;color:var(--ink)!important;border:none!important}
+  & .order-edit-basic-row .order-edit-section-head{margin:0 0 -10px!important}
+  & :is(.order-mode-edit-hint,#editSalesRows .oe-summary,#editTimelineDetails:not([open]),#editTimelineDetails summary,#ePaymentCheck:not(.warning)){display:none!important}
+  & :is(.order-edit-basic-row,.edit-payment-grid,.edit-money-grid,.order-product-grid,.oe-more) label{display:block!important;margin:0!important;font-weight:400!important;font-size:12px!important;line-height:17px!important;color:var(--muted)!important}
+  & .order-edit-scroll :is(input:not([type=date],[type=hidden]),.date-shell,select.sales-unit-select,.ui-select-btn,textarea){
+   box-sizing:border-box!important;min-width:0!important;width:100%!important;max-width:100%!important;
+   height:var(--field-h)!important;min-height:var(--field-h)!important;max-height:var(--field-h)!important;
+   border:1px solid #d9d9de!important;border-radius:8px!important;margin:4px 0 0!important;padding:0 9px!important;
+   font-size:var(--field-font)!important;color:var(--ink)!important;background:#fff!important;line-height:normal!important
+  }
+  & .order-edit-scroll :is(input,textarea,.date-shell,.ui-select-btn,select):is(:focus,:focus-within){border-color:#333!important;outline:none!important;box-shadow:0 0 0 2px #1111!important}
+  & .order-edit-scroll :is(#eStatus,#eReceivable){background:#f5f5f7!important;border-color:#eeeef0!important}
+  & .order-edit-scroll input[type=number]{text-align:right!important}
+  & .order-edit-scroll .date-shell{padding:0!important}
+  & .date-shell-text{padding:0 7px!important;font-size:var(--field-font)!important}
+  & .order-edit-scroll .ui-select-btn{padding-right:24px!important;text-align:left!important}
+  & .oe-more{border-bottom:1px solid var(--line);padding:0 0 4px}
+  & .oe-more summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500;min-height:38px}
+  & .oe-more summary::-webkit-details-marker{display:none}
+  & .oe-meta{flex:1;color:var(--muted);white-space:nowrap;text-overflow:ellipsis;overflow:hidden;text-align:right;font-size:12px;font-weight:400}
+  & .oe-more[open] .oe-meta{visibility:hidden}
+  & .oe-more .grid{padding-bottom:10px}
+  & .oe-more .ui-select-btn{font-weight:400!important}
+  & .oe-summary i,& .oe-more summary:after{content:"";display:block;width:7px;height:7px;border-right:1.5px solid #777;border-bottom:1.5px solid #777;transform:rotate(45deg);margin:0 5px 4px 2px;flex:none}
+  & .oe-summary[aria-expanded=true] i,& .oe-more[open] summary:after{transform:rotate(225deg);margin-top:7px}
+  & :is(.order-edit-section-head,.quick-sales,.note-title,.order-product-subtotal,.cost-actions) button,& #editSalesToggle{
+   font-size:13px!important;line-height:18px!important;border:0!important;width:auto!important;background:transparent!important;color:#414147!important;padding:4px 6px!important;margin:0!important;min-height:38px!important;box-shadow:none!important;font-weight:500!important
+  }
+  & .edit-product-card,& .sale-grid{margin:0!important;border:none!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:transparent!important;padding:0!important;min-width:0}
+  & .oe-summary{width:100%!important;display:flex!important;align-items:center!important;gap:10px!important;text-align:left!important;border:0!important;margin:0!important;padding:10px 0!important;color:var(--ink)!important;background:none!important;box-shadow:none!important;border-radius:0!important;min-height:56px!important;height:auto!important;white-space:normal!important}
+  & .oe-item{flex:1;min-width:0;overflow-wrap:anywhere}
+  & .oe-summary :is(strong,b){font-size:15px!important;line-height:21px;font-weight:600!important}
+  & .oe-summary b{max-width:46%;overflow-wrap:anywhere;text-align:right}
+  & .oe-summary small{display:block;color:var(--muted);font-size:13px;line-height:18px;margin-top:2px;font-weight:400}
+  & .edit-product-card.oe-open{background:#f7f7f9!important;padding:0 10px 6px!important;border-radius:10px!important;border-bottom-color:transparent!important}
+  & .oe-open .oe-summary{min-height:42px!important;padding:6px 0!important}
+  & .edit-product-card:not(.oe-open)>:not(.oe-summary){display:none!important}
+  & .order-product-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  & .order-product-pricing-grid{display:grid!important;grid-column:1/-1!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+  & .order-edit-scroll input[data-field=spec]{text-align:left!important;padding-right:48px!important}
+  & .muye-spec-host>button.muye-spec-x{bottom:calc((var(--field-h) - 30px)/2)!important;right:5px!important;width:32px!important;height:30px!important}
+  & .order-product-subtotal{display:flex!important;align-items:center!important;justify-content:space-between!important;border:0!important;padding:0!important;margin:3px 0 0!important}
+  & .order-product-subtotal .order-product-remove{margin-left:auto!important;color:#933!important}
+  & #legacyChargeWarning:not(.hide){color:#81430d!important;background:#fff6e7;border-radius:8px;padding:8px 10px;line-height:1.5;font-size:13px}
+  & .oe-caption{display:none!important}
+  & .sale-grid{display:grid!important;grid-template-columns:minmax(140px,2fr) minmax(76px,1fr) 76px minmax(76px,1fr) minmax(90px,1fr) 38px;gap:8px;align-items:center;padding:6px 0!important}
+  & .sale-grid:focus-within{background:#f6f6f7!important}
+  & .sale-grid :is(input,select){display:block!important;margin:0!important;padding:0 6px!important;appearance:auto}
+  & .sale-grid select{padding:0 2px!important}
+  & .sale-grid b{font-size:14px;text-align:right;overflow-wrap:anywhere}
+  & .sale-header{color:var(--muted);font-size:12px;text-align:right}
+  & .sale-header span:first-child{text-align:left}
+  & .sale-header :is(span:nth-child(3),span:last-child){text-align:center}
+  & .sale-grid .oe-remove{background:transparent!important;color:#666!important;width:100%!important;padding:0!important;height:38px!important;font-size:20px!important;border:0!important;margin:0!important}
+  & .quick-sales{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0 0}
+  & .quick-sales button,& .cost-actions button{background:#f4f4f6!important;border-radius:8px!important}
+  & .amount-lines{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;color:var(--muted);margin:0 0 12px}
+  & .amount-lines b{margin-left:6px;color:var(--ink);font-weight:500}
+  & .edit-payment-grid{margin-top:10px!important}
+  & .edit-final-amount{padding:0!important;background:none!important;border:none!important}
+  & .order-edit-scroll #eSales{font-weight:650!important;font-size:18px!important}
+  & .note-title{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+  & .order-edit-scroll #eNote{height:auto!important;max-height:none!important;padding:9px!important;field-sizing:content;margin:0!important}
+  & #editCostDetails{margin:14px 0 0!important}
+  & #editCostDetails summary{display:flex!important;align-items:center;gap:6px;flex-wrap:wrap;min-height:44px}
+ }
+ @media(max-width:699px){
+  #orderEditModal{
+   --pad:14px;padding:0!important;
+   & .order-edit-sheet{height:100%!important;max-height:100dvh!important;border-radius:0!important}
+   & .modal-head{padding-top:max(8px,env(safe-area-inset-top))!important;gap:8px!important}
+   & .modal-actions{padding-bottom:max(10px,env(safe-area-inset-bottom))!important}
+   & .oe-totals{flex-direction:column;font-size:12px;line-height:17px}
+   & .oe-totals span:first-child{font-size:14px;color:var(--ink);font-weight:600}
+   & .oe-totals span:last-child{color:var(--muted);font-weight:400}
+   & .oe-name,& .oe-spec{grid-column:1/-1!important}
+   & .sale-header,& #editSalesRows .sale-grid:not(.oe-open)>:not(.oe-summary),& #editSalesRows [data-sales-subtotal]{display:none!important}
+   & #editSalesRows .sale-grid:not(.oe-open){display:block!important;padding:0!important}
+   & #editSalesRows .oe-summary{display:flex!important;grid-area:summary}
+   & #editSalesRows .oe-open{background:#f7f7f9!important;border-radius:10px!important;grid-template-columns:minmax(0,1fr) 76px minmax(0,1fr);grid-template-areas:"summary summary summary" "name name name" "field field field" "qty unit price" "q u p" "remove remove remove";gap:4px 8px;padding:0 10px 4px!important}
+   & .oe-caption{display:block!important;font-size:12px;color:var(--muted);margin-top:3px}
+   & .oe-caption.oe-name{grid-area:name}
+   & .oe-qty{grid-area:qty}
+   & .oe-unit{grid-area:unit}
+   & .oe-price{grid-area:price}
+   & [data-sales-field=name]{grid-area:field}
+   & [data-sales-field=qty]{grid-area:q}
+   & [data-sales-field=unit]{grid-area:u}
+   & [data-sales-field=price]{grid-area:p}
+   & #editSalesRows .oe-remove{grid-area:remove;color:#933!important;font-size:0!important;justify-self:end;width:auto!important}
+   & .oe-remove:after{content:'移除项目';font-size:13px}
+   & .oe-open .oe-summary small{display:none}
+   & .cost-line:has(>div:first-child strong):has([data-cost-amount]:placeholder-shown):not(:has(.cost-rate)) button[data-action=remove]{display:none!important}
+   & #editSalesRows .oe-open .oe-summary{min-height:38px!important;padding:6px 0!important}
+   & .quick-sales{display:grid;grid-template-columns:repeat(3,1fr) 1.45fr;gap:4px}
+   & .quick-sales button{padding:3px 0!important;font-size:12px!important;white-space:nowrap}
+   & .order-edit-scroll .order-product-pricing-grid input{padding-inline:4px!important}
+  }
+ }
+ @media(max-width:365px){
+  #orderEditModal{--pad:10px}
+  #orderEditModal .date-shell-text{font-size:14px!important}
+  #orderEditModal .oe-more :is(.order-mode-edit-field,.grid>div){grid-column:1/-1!important}
+ }
 }
 #orderEditModal .linked-ledger{padding:0 4px;font-size:14px}
 #orderEditModal :is(.cost-columns,.cost-line){display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:6px;align-items:center;overflow-wrap:anywhere;text-align:right}

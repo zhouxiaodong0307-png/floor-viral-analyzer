@@ -17,6 +17,10 @@ const assert=require('node:assert/strict');
    await p.locator('#orderEditModal:not(.hide)').waitFor({state:'visible'});
    assert.equal(await p.locator('#eOrderDate').inputValue(),'2026-12-28');
    assert.equal(await p.locator('#eOrderDateText').textContent(),'2026-12-28');
+   // The opener is now under the secondary order fields.
+   assert.equal(await p.locator('#eOpener').isVisible(),false);
+   await p.locator('#orderEditModal .oe-more summary').click();
+   assert.equal(await p.locator('#eOpener').isVisible(),true);
    const box=await p.evaluate(()=>{
     const input=$('eOrderDate'),text=$('eOrderDateText'),shell=text.parentElement,opener=$('eOpener'),cust=$('eCust');
     const r=el=>{const b=el.getBoundingClientRect();return {left:b.left,right:b.right,top:b.top,bottom:b.bottom,height:b.height,width:b.width}};
