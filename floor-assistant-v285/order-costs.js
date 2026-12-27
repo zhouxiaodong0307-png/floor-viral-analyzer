@@ -137,13 +137,14 @@ const costEditor=(()=>{
    value.textContent=present(x.cost)?money(x.cost).replace(/^¥/,'')+'元':'未填';
    value.classList.toggle('empty',!present(x.cost));
    r.classList.toggle('wide-amount',value.textContent.length>11);
-   r.querySelector('.cost-result span').textContent=value.textContent;
+   const profit=x.linked&&present(x.cost)?money(x.sale-x.cost):'—';
+   r.querySelector('.cost-result span').textContent=x.unitMode?value.textContent:profit;
    r.classList.toggle('has-cost',present(x.cost));
    r.querySelector('[data-action=remove]').disabled=x.linked&&!present(x.cost)&&!present(x.rate)&&(!x.unitMode||x.quantity===undefined||x.quantity===x.qty);
    const qty=r.querySelector('[data-key=quantity]')?.value;
    r.classList.toggle('same-qty',!!qty&&qty.length<5&&Number(qty)===Number(x.qty));
    r.querySelectorAll('.cost-rate input').forEach(el=>el.parentNode.classList.toggle('long-number',el.value.length>=5));
-   if(x.linked)r.querySelector('[data-margin]').textContent=present(x.cost)?money(x.sale-x.cost):'—';
+   if(x.linked)r.querySelector('[data-margin]').textContent=profit;
   });
  }
  function calculate(x){
@@ -168,7 +169,7 @@ const costEditor=(()=>{
  host.addEventListener('focusin',e=>{
   if(!e.target.matches('input'))return;
   const row=e.target.closest('.cost-line');
-  select(row);
+  if(!row.classList.contains('is-open'))orderEditor.switchRow(row,()=>select(row));
   // A tap on a collapsed amount resumes the last calculation without erasing it.
   if(row.classList.contains('by-unit')&&e.target.hasAttribute('data-cost-amount')){
    row.querySelector('[data-key=rate]').focus();
@@ -178,8 +179,7 @@ const costEditor=(()=>{
   const el=e.target.closest('[data-action]'),a=el?.dataset.action;if(!a)return;
   if(a==='toggle'||a==='collapse'){
    const row=el.closest('.cost-line');
-   select(row.classList.contains('is-open')?null:row);
-   row.scrollIntoView({block:'nearest',behavior:'instant'});
+   orderEditor.switchRow(row,()=>select(row.classList.contains('is-open')?null:row));
    return;
   }
   const i=+el.closest('.cost-line').dataset.index,x=lines[i];
@@ -195,7 +195,7 @@ const costEditor=(()=>{
   render(a==='remove'&&!x.linked?-1:i);
   if(a==='mode'){
    const input=host.children[i].querySelector(x.unitMode?'[data-key=rate]':'[data-cost-amount]');
-   input.focus();input.select();
+   input.focus({preventScroll:true});input.select();orderEditor.keepVisible(host.children[i]);
   }
  });
  fold.addEventListener('toggle',()=>{if(!fold.open)select(null);if(active)localStorage.setItem(pref,fold.open?'1':'0')});
@@ -208,8 +208,15 @@ const costEditor=(()=>{
    initial=signature();originalStatus=orderCostStatus(o);statusChanged=false;
    active=true;fold.open=localStorage.getItem(pref)==='1';render();
   },
-  sync(){if(active){reconcile();render()}},summary:refresh,
-  add(){extra();render(lines.length-1);host.lastElementChild.querySelector('input').focus()},
+  sync(){
+   if(!active)return;
+   const current=lines[host.querySelector('.is-open')?.dataset.index];
+   const linked=current?.linked;
+   reconcile();
+   // A removed sale becomes an independent expense. Show its retention notice.
+   render(current?lines.findIndex(x=>x.id===current.id&&x.linked===linked):-1);
+  },summary:refresh,
+  add(){extra();render(lines.length-1);orderEditor.keepVisible(host.lastElementChild);host.lastElementChild.querySelector('input').focus({preventScroll:true})},
   read(o){
    refresh();
    if([...host.querySelectorAll('input')].some(el=>!el.validity.valid)||lines.some(x=>!x.name.trim()||['cost','rate','quantity'].some(k=>present(x[k])&&(!Number.isFinite(+x[k])||+x[k]<0)))){

@@ -1,6 +1,8 @@
 require('./muye-helper.cjs')([320,390,768,1280],async(p,assert,width)=>{
  await p.evaluate(()=>openOrderEdit(fixture.id));
  await p.waitForTimeout(250);
+ await p.locator('#editSalesRows .oe-summary').first().click();
+ await p.locator('#editAdjustments summary').click();
  const m=await p.evaluate(()=>{
   const rect=e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(Math.round)};
   const box=document.querySelector('#orderEditModal .order-edit-scroll');
@@ -11,7 +13,7 @@ require('./muye-helper.cjs')([320,390,768,1280],async(p,assert,width)=>{
  console.log(width,JSON.stringify(m));
  assert.ok(m.overflow<=1);assert.deepEqual(m.buttons[0].slice(1),m.buttons[1].slice(1));
  for(const [a,b] of m.pairs){assert.equal(a[1],b[1]);assert.equal(a[3],b[3])}
- if(width>=768)assert.equal(m.rows[0][1],m.rows[3][1]);
+ if(width>=768)assert.equal(m.rows[1][1],m.rows[3][1]);
  await p.locator('#editSalesPanel .quick-sales button').nth(1).click();
  const row=p.locator('#editSalesRows .sale-grid').last();
  assert.equal(await row.locator('select').inputValue(),'米');

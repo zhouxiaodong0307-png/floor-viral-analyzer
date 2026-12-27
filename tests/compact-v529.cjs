@@ -4,13 +4,11 @@ require('./muye-helper.cjs')([320,375,390,440,699,700,768,1024,1280],async(p,a,w
  await product.click();
  a.equal(await p.evaluate(()=>document.activeElement.dataset.field),'species');
  const row=p.locator('#editSalesRows [data-sales-row]').first(),name=row.locator('[data-sales-field=name]');
- if(w<700){
-  await row.locator('.oe-summary strong').click();
-  a.ok(await name.evaluate(el=>el===document.activeElement));
-  a.equal(await row.locator('.oe-caption:visible').count(),3);
-  a.equal(await row.locator('.oe-summary strong').isVisible(),false);
-  a.ok(await row.evaluate(r=>r.offsetHeight<150&&r.scrollWidth<=r.clientWidth+1));
- }
+ await row.locator('.oe-summary strong').click();
+ a.ok(await name.evaluate(el=>el===document.activeElement));
+ a.equal(await row.locator('.oe-caption:visible').count(),3);
+ a.equal(await row.locator('.oe-summary strong').isVisible(),false);
+ a.ok(await row.evaluate(r=>r.offsetHeight<150&&r.scrollWidth<=r.clientWidth+1));
  await name.fill('现场安装费');
  await p.evaluate(()=>{$('editCostDetails').open=true});
  const cost=p.locator('#linkedCosts .cost-line').nth(1);

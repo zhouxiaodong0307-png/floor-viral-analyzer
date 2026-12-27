@@ -14,10 +14,8 @@ require('./muye-helper.cjs')([320,390,440,700,768,1024,1280],async(p,assert,widt
   return el.scrollWidth<=el.clientWidth+1&&(!key||parseFloat(getComputedStyle(el).paddingRight)>=el.getBoundingClientRect().right-key.getBoundingClientRect().left);
  }));
  const row=p.locator('#editSalesRows .sale-grid').last();
- if(width<700){
-  await row.locator('.oe-summary').click();
-  assert.equal(await row.locator('.oe-caption:visible').count(),3);
- }
+ await row.locator('.oe-summary').click();
+ assert.equal(await row.locator('.oe-caption:visible').count(),3);
  await row.locator('[data-sales-field=qty]').fill('2');
  assert.equal(await p.locator('#eSales').inputValue(),'26768.6');
  assert.match(await p.locator('.oe-totals').innerText(),/26,768/);
