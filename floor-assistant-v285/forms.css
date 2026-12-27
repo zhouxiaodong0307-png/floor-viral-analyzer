@@ -114,7 +114,14 @@
   & .muye-spec-host>button.muye-spec-x{bottom:calc((var(--field-h) - 30px)/2)!important;right:5px!important;width:32px!important;height:30px!important}
   & .order-product-subtotal{display:flex!important;align-items:center!important;justify-content:space-between!important;border:0!important;padding:0!important;margin:3px 0 0!important}
   & .order-product-subtotal .order-product-remove{margin-left:auto!important;color:#933!important}
-  & #legacyChargeWarning:not(.hide){color:#81430d!important;background:#fff6e7;border-radius:8px;padding:8px 10px;line-height:1.5;font-size:13px}
+  & #editSalesRows .oe-check:not(.oe-open) strong:after{
+   content:"待核对";display:inline-block;white-space:nowrap;margin-left:5px;
+   font:500 12px/17px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:#925310
+  }
+  & #editSalesRows .oe-open .oe-check-charge{
+   grid-column:1/-1;min-width:0;padding:4px 0 0;font-size:12px;line-height:18px;
+   text-align:left;overflow-wrap:anywhere;color:#925310
+  }
   & .sale-grid :is(input,select){display:block!important;margin:0!important;padding:0 6px!important;appearance:auto}
   & .sale-grid select{padding:0 2px!important}
   & .sale-grid .oe-remove{background:transparent!important;color:#933!important;width:100%!important;padding:0!important;height:40px!important;border:0!important;margin:0!important}

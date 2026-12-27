@@ -1,0 +1,29 @@
+require('./muye-helper.cjs')([320,390,440,768,1024,1280],async(p,a,w)=>{
+ p.setDefaultTimeout(4500);
+ await p.evaluate(()=>{
+  const o=structuredClone(fixture);
+  o.salesItems.push({name:'龙骨',customCostId:'legacy',qty:1,price:1900,subtotal:1900,unit:'项'});
+  o.sales=o.finalAmount=26768.6;
+  localStorage.setItem(KEY,JSON.stringify([o]));
+  openOrderEdit(o.id);
+ });
+ const rows=p.locator('#editSalesRows .sale-grid'),item=rows.last(),notice=p.locator('#editSalesRows .oe-check-charge');
+ a.equal(await p.locator('#legacyChargeWarning').count(),0);
+ a.equal(await notice.count(),1);
+ a.ok(await notice.isHidden());
+ a.equal(await p.locator('#eSales').inputValue(),'26768.6');
+ await item.locator('.oe-summary b').click();
+ a.match(await notice.innerText(),/铺设夹板（龙骨）/);
+ a.ok(await notice.evaluate(el=>el.getBoundingClientRect().top>=el.parentElement.querySelector('[data-sales-field=price]').getBoundingClientRect().bottom-1&&el.parentElement.scrollWidth<=el.parentElement.clientWidth+1));
+ const price=item.locator('[data-sales-field=price]');
+ await price.fill('1800');
+ a.equal(await notice.count(),0);
+ await price.fill('1900');
+ a.equal(await notice.count(),1);
+ await p.locator('#orderEditModal .modal-actions .primary').click();
+ a.deepEqual(await p.evaluate(()=>{const o=orders()[0];openOrderEdit(o.id);return [o.sales,o.salesItems.length]}),[26768.6,5]);
+ a.equal(await notice.count(),1);
+ await rows.nth(3).locator('.oe-summary b').click();
+ await rows.nth(3).locator('[data-sales-field=name]').fill('打包费');
+ a.equal(await notice.count(),0);
+});
