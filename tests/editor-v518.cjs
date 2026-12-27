@@ -11,10 +11,10 @@ require('./muye-helper.cjs')([320,390,768,1280],async(p,assert,width)=>{
   return {buttons,rows,overflow:box.scrollWidth-box.clientWidth,pairs:[['eCust','eStatus'],['eOrderDate','eDeliveryDue'],['ePaid','eReceivable'],['eDiscount','eSurcharge']].map(pair=>pair.map(id=>rect($(id))))};
  });
  console.log(width,JSON.stringify(m));
- assert.ok(m.overflow<=1);assert.deepEqual(m.buttons[0].slice(1),m.buttons[1].slice(1));
+ assert.ok(m.overflow<=1);assert.equal(m.buttons[0][1],m.buttons[1][1]);assert.equal(m.buttons[0][3],m.buttons[1][3]);assert.ok(Math.abs(m.buttons[1][2]/(m.buttons[0][2]+m.buttons[1][2])-.65)<.01);
  for(const [a,b] of m.pairs){assert.equal(a[1],b[1]);assert.equal(a[3],b[3])}
  if(width>=768)assert.equal(m.rows[1][1],m.rows[3][1]);
- await p.locator('#editSalesPanel .quick-sales button').nth(1).click();
+ await p.locator('#editSalesPanel .quick-sales > button').filter({hasText:'龙骨'}).click();
  const row=p.locator('#editSalesRows .sale-grid').last();
  assert.equal(await row.locator('select').inputValue(),'米');
  await row.locator('[data-sales-field=qty]').fill('2');await row.locator('[data-sales-field=price]').fill('10');

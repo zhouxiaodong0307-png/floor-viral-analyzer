@@ -80,6 +80,7 @@ const costEditor=(()=>{
    const mode=(unit,title)=>`<button type="button" data-action="mode" data-unit="${unit}" aria-pressed="${!!x.unitMode===unit}" aria-label="按${title}录入">${title}</button>`;
    return `<div class="cost-line${x.unitMode?' by-unit':''}" data-index="${i}">
     <div class="cost-head"><div class="cost-title">${label}</div>
+    <span class="cost-sale" data-action="expand">${x.linked?money(x.sale):'—'}</span><span class="cost-profit" data-action="expand"></span>
     ${x.linked?`<div class="cost-stats"><span>销售 <b>${money(x.sale)}</b></span><span>毛利 <b data-margin></b></span></div>`:''}
     <button type="button" class="cost-result" data-action="collapse" aria-label="收起成本录入"><span></span><i aria-hidden="true"></i></button></div>
     <div class="cost-switch" role="group" aria-label="成本录入方式">${mode(false,'总价')}${mode(true,'单价')}</div>
@@ -124,6 +125,7 @@ const costEditor=(()=>{
   const confirmed=count===total&&status==='complete';
   if($('eCostStatus').value!==status){$('eCostStatus').value=status;syncUiSelectButton($('eCostStatus'))}
   $('costProgress').textContent='已填写 '+count+'/'+total+(confirmed?'':' · 利润未确认');
+  $('nextMissing').hidden=count===total;
   $('eServiceChargeSummary').textContent=money(sale);
   $('eServiceCostSummary').textContent=money(cost);
   $('eServiceProfitSummary').textContent=money(sale-cost);
@@ -140,6 +142,10 @@ const costEditor=(()=>{
    value.classList.toggle('empty',!present(x.cost));
    r.classList.toggle('wide-amount',value.textContent.length>11);
    const profit=x.linked&&present(x.cost)?money(x.sale-x.cost):'—';
+   const margin=present(x.cost)?round((x.linked?x.sale:0)-x.cost):null;
+   r.querySelector('.cost-profit').textContent=margin===null?'—':(margin<0?'−':'')+money(Math.abs(margin));
+   r.classList.toggle('large-figures',Math.max(value.textContent.length,money(x.sale).length,money(margin).length)>10);
+   r.classList.toggle('loss',x.linked&&margin!==null&&margin<0);
    r.querySelector('.cost-result span').textContent=x.unitMode?value.textContent:profit;
    r.classList.toggle('has-cost',present(x.cost));
    r.querySelector('[data-action=remove]').disabled=x.linked&&!present(x.cost)&&!present(x.rate)&&(!x.unitMode||x.quantity===undefined||x.quantity===x.qty);
@@ -202,6 +208,19 @@ const costEditor=(()=>{
    input.focus({preventScroll:true});input.select();
   }
   if(a==='mode'||a==='ref')orderEditor.keepVisible(host.children[i]);
+ });
+ $('nextMissing').addEventListener('click',()=>{
+  const start=Number(host.querySelector('.is-open')?.dataset.index??-1);
+  for(let n=1;n<=lines.length;n++){
+   const i=(start+n)%lines.length;
+   if(present(lines[i].cost))continue;
+   const row=host.children[i];
+   orderEditor.switchRow(row,()=>select(row));
+   const field=row.querySelector(lines[i].unitMode?'[data-key=rate]':'[data-cost-amount]');
+   if(!matchMedia('(pointer:coarse)').matches)field.focus({preventScroll:true});
+   else row.querySelector('.cost-result').focus({preventScroll:true});
+   return;
+  }
  });
  fold.addEventListener('toggle',()=>{if(!fold.open)select(null);if(active)localStorage.setItem(pref,fold.open?'1':'0')});
  $('eCostStatus').addEventListener('change',()=>{statusChanged=true;summary()});

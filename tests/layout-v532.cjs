@@ -36,7 +36,12 @@ require('./muye-helper.cjs')([320,390,440,700,768,1280],async(p,a,w)=>{
  await tap(costs.first().locator('.cost-toggle'));
  const before=await y(costs.nth(1));
  await tap(costs.nth(1).locator('.cost-toggle'));
- a.ok(Math.abs(await y(costs.nth(1))-before)<2);
+ if(w>=1024){
+  // At the top of the second column the first row cannot collapse above scrollTop=0.
+  a.equal(await p.locator('.order-edit-scroll').evaluate(el=>el.scrollTop),0);
+  a.ok(Math.abs(await y(costs.nth(1))-await costs.first().evaluate(el=>el.getBoundingClientRect().bottom))<2);
+  a.ok(await costs.nth(1).evaluate(el=>el.classList.contains('is-open')));
+ }else a.ok(Math.abs(await y(costs.nth(1))-before)<2);
  a.equal(await p.locator('#linkedCosts .is-open').count(),1);
  a.ok(await p.evaluate(()=>{
   const box=document.querySelector('.order-edit-scroll');
