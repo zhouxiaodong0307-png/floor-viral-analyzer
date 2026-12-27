@@ -17,11 +17,23 @@ require('./muye-helper.cjs')([320,375,390,440,699,700,768,1024,1280],async(p,a,w
  await cost.locator('[data-cost-amount]').fill('4460');
  const aligned=()=>cost.evaluate(row=>{
   const rect=s=>row.querySelector(s).getBoundingClientRect();
-  const [x,y,z]=['[data-cost-amount]','[data-action=mode]','[data-action=remove]'].map(rect);
-  return Math.max(x.top,y.top,z.top)-Math.min(x.top,y.top,z.top)<4&&x.right<=y.left&&y.right<=z.left&&z.right<=innerWidth&&x.width<140&&row.scrollWidth<=row.clientWidth+1;
+  const unit=row.classList.contains('by-unit');
+  const fields=unit?['[data-key=rate]','[data-key=quantity]']:['[data-cost-amount]'];
+  const boxes=['.cost-switch',...fields,'[data-action=remove]'].map(rect);
+  const centers=boxes.map(b=>b.top+b.height/2);
+  return Math.max(...centers)-Math.min(...centers)<4&&boxes.every((b,i)=>b.width>0&&b.right<=innerWidth&&(!i||boxes[i-1].right<=b.left))&&rect('[data-cost-amount]').width<140&&row.scrollWidth<=row.clientWidth+1;
  });
  a.ok(await aligned());
- await cost.locator('[data-action=mode]').click();a.ok(await aligned());
+ await cost.locator('[data-unit=true]').click();a.ok(await aligned());
+ a.equal(await cost.locator('[data-cost-amount]').isVisible(),false);
+ a.equal(await cost.locator('[data-key=quantity]').inputValue(),'151.65');
+ a.equal(await cost.locator('.cost-result span').innerText(),'4,460元');
+ await cost.locator('[data-key=rate]').fill('10');
+ a.equal(await cost.locator('.cost-result span').innerText(),'1,516.5元');
+ await cost.locator('[data-unit=false]').click();a.ok(await aligned());
+ a.equal(await cost.locator('[data-cost-amount]').inputValue(),'1516.5');
+ await cost.locator('[data-unit=true]').click();
+ a.equal(await cost.locator('[data-key=rate]').inputValue(),'10');
  await cost.locator('[data-action=remove]').click();
  a.equal(await cost.locator('[data-cost-amount]').inputValue(),'');
  await cost.locator('[data-cost-amount]').fill('4460');
