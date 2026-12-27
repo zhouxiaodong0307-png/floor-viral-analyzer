@@ -27,6 +27,8 @@
   }
   & .oe-totals input::-webkit-inner-spin-button{appearance:none}
   & .oe-totals input[readonly]{pointer-events:none}
+  & .oe-totals label:has(.muye-ipad-field-active) b{visibility:hidden}
+  & .oe-totals input.muye-ipad-field-active{opacity:1;grid-area:2/1;position:relative;inset:auto;background:#353539!important;border-radius:6px!important}
   & .oe-totals label:not(:last-child):focus-within b{visibility:hidden}
   & .oe-totals input:not([readonly]):focus{opacity:1;grid-area:2/1;position:relative;inset:auto;background:#353539!important;border-radius:6px!important;caret-color:white}
   & #ePaymentCheck.warning{margin:4px var(--pad) 0!important;padding:5px 8px!important;font-size:12px!important}
@@ -35,9 +37,9 @@
    & .oe-totals.wide-amounts label{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto;text-align:left!important;border:0}
    & .oe-totals.wide-amounts :is(b,input:not([readonly]):focus){grid-area:1/2;text-align:right!important;font-size:16px!important;line-height:22px}
   }
-  &.oe-keyboard .oe-totals:not(:focus-within){display:none}
   @media(max-height:500px){& .oe-totals{padding:3px 0;margin-top:3px}}
-  & .order-edit-scroll{margin:0!important;padding:14px var(--pad) 18px!important;scroll-padding-block:8px;overflow-anchor:none;overscroll-behavior:contain}
+  & .order-edit-scroll:after{content:"";display:block;height:var(--oe-tail,0px);pointer-events:none}
+  & .order-edit-scroll{margin:9px 0 0!important;padding:5px var(--pad) 18px!important;scroll-padding-block:48px 8px;overflow-anchor:none;overscroll-behavior:contain}
   & .grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin:0!important}
   & .grid>div{min-width:0!important;margin:0!important}
   & :is(.wide,.edit-products-wrap,.order-edit-section-head){grid-column:1/-1!important}
@@ -133,15 +135,33 @@
   & .note-title label{font-size:14px!important;font-weight:600!important;color:var(--ink)!important}
   & .note-title{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
   & .order-edit-scroll #eNote{height:auto!important;max-height:none!important;padding:9px!important;field-sizing:content;margin:0!important}
-  & #editCostDetails{margin:0!important;border:none!important;border-top:1px solid var(--line)!important;border-radius:0!important}
-  & #editCostDetails>summary{padding:0!important;font-size:14px!important;font-weight:600!important}
-  & #editCostDetails summary{display:flex!important;align-items:center;gap:10px;flex-wrap:nowrap;min-height:44px}
+  & .oe-charges{margin-top:12px}
+  & .oe-charges .order-edit-section-head,& #editCostDetails>summary{
+   position:sticky!important;top:-5px;z-index:4;min-height:44px!important;box-sizing:border-box;
+   margin:0!important;padding:0 10px!important;border:0!important;display:flex!important;align-items:center;gap:6px;
+   font-size:15px!important;font-weight:600!important;line-height:20px;flex-wrap:nowrap;border-radius:10px;
+  }
+  & .oe-charges .order-edit-section-head{background:#f5f5f7!important;border-radius:12px 12px 0 0}
+  & .oe-charges .order-edit-section-head button{margin-left:auto!important;padding:0!important}
+  & .oe-charges .oe-subtotal{margin-left:2px;font-size:13px}
+  & .oe-charges #editSalesRows{border-radius:0 0 12px 12px;padding-top:0!important}
+  & .oe-kind{display:inline-block;margin-right:7px;padding:0 6px;line-height:21px;vertical-align:1px;border-radius:5px;background:#fff;color:#45454b;font-size:12px;font-weight:500;font-style:normal;letter-spacing:0}
+  & #editCostDetails{padding:0!important;margin:10px 0 0!important;border:0!important;border-radius:12px!important;overflow:visible!important;background:#eff0f3!important}
+  & #editCostDetails>summary{background:#292a30!important;color:#fff!important;cursor:pointer}
+  & #editCostDetails>summary:after{border-color:#eee!important}
+  & #editCostDetails .oe-kind{background:#ffffff21;color:#fff}
+  & #editCostDetails[open]>summary{border:0!important;border-radius:11px 11px 0 0}
+  & #editCostDetails #linkedCosts{background:transparent;padding:5px 0!important}
+  & #editCostDetails #addExpense{margin:0 auto!important;display:block;width:100%!important;background:transparent!important;min-height:40px!important}
+  & #editCostDetails .cost-totals{background:#fff!important}
+  & #editAdjustments{border-bottom:1px solid var(--line)}
   & #editCostDetails #costProgress{margin-left:auto;text-align:right;min-width:0}
   & #editCostDetails summary span:first-child{flex:none}
   & #editCostDetails .fold-state{display:none!important}
 
  }
  @media(min-width:700px){
+  #orderEditModal{align-items:flex-start!important;padding-top:max(12px,2.5dvh,50dvh - 460px)!important}
   #orderEditModal #editSalesRows .sale-grid.oe-open{
    grid-template-columns:minmax(0,1.6fr) minmax(80px,1fr) 70px minmax(80px,1fr) 36px minmax(85px,auto);
    grid-template-areas:"field qty unit price remove summary" "field q u p remove summary";
@@ -164,17 +184,17 @@
  }
  @media(max-width:365px){
   #orderEditModal{--pad:10px}
+  #orderEditModal #editCostDetails>summary{padding-inline:7px!important;gap:3px}
+  #orderEditModal #editCostDetails .oe-kind{margin-right:5px;padding-inline:4px}
+  #orderEditModal #costProgress{font-size:11px}
   #orderEditModal .date-shell-text{font-size:14px!important}
   #orderEditModal .oe-more :is(.order-mode-edit-field,.grid>div){grid-column:1/-1!important}
  }
 }
 @layer editor {
  #orderEditModal {
-  & #editCostDetails[open]{background:white!important;overflow:visible!important}
-  & #editCostDetails[open]>summary{background:none!important;padding:0!important;min-height:44px!important;border:0!important}
-  & #costProgress{font-size:12px;color:var(--muted);font-weight:400}
-  & .edit-cost-fold-body{padding:0 0 5px!important}
-  & .cost-totals{background:#f5f5f7!important}
+  & #costProgress{font-size:12px;color:#e1e2e6;font-weight:400}
+  & .edit-cost-fold-body{padding:0 5px 5px!important}
   & .linked-ledger{padding:0!important;border:none!important;background:none!important;overflow:visible!important;font-size:14px}
   & #linkedCosts{display:grid;gap:5px}
   & .cost-line{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) minmax(0,46%);min-width:0;overflow-wrap:anywhere;border-radius:9px;background:#fff;padding:0 10px;gap:0 6px;text-align:right}
@@ -187,16 +207,19 @@
   & .cost-entry .cost-value.empty{font-size:14px;color:var(--muted);font-weight:400}
   & .cost-line.wide-amount:not(.is-open){grid-template-columns:minmax(0,1fr) 57%}
   & #linkedCosts .cost-line:not(.is-open){
-   & .cost-entry{gap:10px}
-   & .cost-entry:after{content:"";display:block;width:7px;height:7px;border-right:1.5px solid #777;border-bottom:1.5px solid #777;transform:rotate(45deg);margin:0 5px 4px 2px;flex:none}
+   & .cost-entry{margin-right:24px!important}
+   & .cost-arrow{position:absolute;right:0;top:0;height:100%!important;width:34px!important;padding:0!important;margin:0!important;display:grid!important;place-items:center;background:none!important;box-shadow:none!important;border:0!important}
+   & .cost-arrow:after{content:"";display:block;width:7px;height:7px;border-right:1.5px solid #777;border-bottom:1.5px solid #777;transform:rotate(45deg);margin:0 5px 4px 2px;flex:none}
    & .cost-entry .cost-value{font-size:15px}
   }
   & .cost-line:not(.is-open){
+   position:relative;
    & .cost-head{display:contents}
-   & >:not(.cost-head,.cost-entry),& .cost-head>:not(.cost-title),& .cost-title input,& small:not(.keep){display:none!important}
+   & >:not(.cost-head,.cost-entry,.cost-arrow),& .cost-head>:not(.cost-title),& .cost-title input,& small:not(.keep){display:none!important}
    & .cost-entry input{position:absolute;inset:0;opacity:0;margin:0!important;height:100%!important;max-height:none!important}
   }
   & #linkedCosts .cost-line.is-open{
+   & .cost-arrow{display:none!important}
    --cost-gap:10px;
    grid-template-columns:auto minmax(0,1fr) auto;gap:9px var(--cost-gap);padding:10px 12px 12px;
    box-shadow:inset 0 0 0 1px #d9d9dd;

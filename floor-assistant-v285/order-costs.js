@@ -89,6 +89,7 @@ const costEditor=(()=>{
      <span aria-hidden="true">×</span>
      <label class="unit-qty">${field('quantity','实际数量',qty)}<span>${escHtml(x.unit)}</span></label>
     </div>`:''}
+    <button type="button" data-action="expand" class="cost-arrow" aria-label="展开成本录入"></button>
     <button type="button" data-action="remove">${x.linked?'清空':'删除'}</button>
     ${ref!=null?'<button type="button" data-action="ref" data-value="'+ref+'">用成本库 '+money(ref)+'/'+escHtml(x.unit)+'</button>':''}
    </div>`;
@@ -133,6 +134,7 @@ const costEditor=(()=>{
   [...host.children].forEach((r,i)=>{
    const x=lines[i],name=x.name||'未命名支出',value=r.querySelector('.cost-value');
    r.querySelector('strong').textContent=name;
+   r.querySelector('.cost-arrow').setAttribute('aria-label','展开'+name+'成本');
    r.querySelector('[data-cost-amount]').setAttribute('aria-label',name+'实际总成本');
    value.textContent=present(x.cost)?money(x.cost).replace(/^¥/,'')+'元':'未填';
    value.classList.toggle('empty',!present(x.cost));
@@ -166,18 +168,20 @@ const costEditor=(()=>{
   if(present(x.cost))r.querySelector('[data-action=ref]')?.remove();
   summary();
  });
+ // The iPad keypad may edit a readonly field without firing a native focus event.
+ function prepareInput(el){
+  const row=el.closest('.cost-line');
+  if(!row.classList.contains('is-open'))orderEditor.switchRow(row,()=>select(row));
+  return row.classList.contains('by-unit')&&el.hasAttribute('data-cost-amount')?row.querySelector('[data-key=rate]'):el;
+ }
  host.addEventListener('focusin',e=>{
   if(!e.target.matches('input'))return;
-  const row=e.target.closest('.cost-line');
-  if(!row.classList.contains('is-open'))orderEditor.switchRow(row,()=>select(row));
-  // A tap on a collapsed amount resumes the last calculation without erasing it.
-  if(row.classList.contains('by-unit')&&e.target.hasAttribute('data-cost-amount')){
-   row.querySelector('[data-key=rate]').focus();
-  }
+  const input=prepareInput(e.target);
+  if(input!==e.target)input.focus({preventScroll:true});
  });
  host.addEventListener('click',e=>{
   const el=e.target.closest('[data-action]'),a=el?.dataset.action;if(!a)return;
-  if(a==='toggle'||a==='collapse'){
+  if(a==='toggle'||a==='expand'||a==='collapse'){
    const row=el.closest('.cost-line');
    orderEditor.switchRow(row,()=>select(row.classList.contains('is-open')?null:row));
    return;
@@ -193,15 +197,16 @@ const costEditor=(()=>{
   }
   else if(a==='ref'){x.rate=+el.dataset.value;x.quantity=x.qty;calculate(x);x.unitMode=true}
   render(a==='remove'&&!x.linked?-1:i);
-  if(a==='mode'){
+  if(a==='mode'&&!matchMedia('(pointer:coarse)').matches){
    const input=host.children[i].querySelector(x.unitMode?'[data-key=rate]':'[data-cost-amount]');
-   input.focus({preventScroll:true});input.select();orderEditor.keepVisible(host.children[i]);
+   input.focus({preventScroll:true});input.select();
   }
+  if(a==='mode'||a==='ref')orderEditor.keepVisible(host.children[i]);
  });
  fold.addEventListener('toggle',()=>{if(!fold.open)select(null);if(active)localStorage.setItem(pref,fold.open?'1':'0')});
  $('eCostStatus').addEventListener('change',()=>{statusChanged=true;summary()});
  return {
-  reset(){active=false},
+  prepareInput,reset(){active=false},
   start(o,b){
    lines=Array.isArray(o.costLines)?structuredClone(o.costLines):[];
    reconcile();if(!o.costLines)migrate(o,b);
@@ -216,7 +221,19 @@ const costEditor=(()=>{
    // A removed sale becomes an independent expense. Show its retention notice.
    render(current?lines.findIndex(x=>x.id===current.id&&x.linked===linked):-1);
   },summary:refresh,
-  add(){extra();render(lines.length-1);orderEditor.keepVisible(host.lastElementChild);host.lastElementChild.querySelector('input').focus({preventScroll:true})},
+  add(){
+   const empty=lines.findIndex(x=>!x.linked&&!x.name.trim()&&!present(x.cost)&&!present(x.rate));
+   const anchor=$('addExpense').getBoundingClientRect().top;
+   if(empty<0){extra();render(lines.length-1)}
+   else select(host.children[empty]);
+   const row=empty<0?host.lastElementChild:host.children[empty];
+   if(empty<0){
+    const delta=row.getBoundingClientRect().top-anchor;
+    if(delta< -12)host.closest('.order-edit-scroll').scrollTop+=delta;
+   }
+   orderEditor.keepVisible(row);
+   if(!matchMedia('(pointer:coarse)').matches)row.querySelector('[data-key=name]').focus({preventScroll:true});
+  },
   read(o){
    refresh();
    if([...host.querySelectorAll('input')].some(el=>!el.validity.valid)||lines.some(x=>!x.name.trim()||['cost','rate','quantity'].some(k=>present(x[k])&&(!Number.isFinite(+x[k])||+x[k]<0)))){

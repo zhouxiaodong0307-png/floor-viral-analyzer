@@ -195,9 +195,11 @@
      if(!rectanglesOverlap(field,pad))return;
      const viewport=viewportLimits(),edge=viewport.top+viewport.height;
      const up=field.bottom-pad.top+14,down=pad.bottom-field.top+14;
+     const editor=el.closest('#orderEditModal');
+     // Move the floating keypad before scrolling an order that is already in view.
      let moved=false;
-     if(pad.top-viewport.top>field.height+22)moved=scrollFieldBy(el,up);
-     else if(edge-pad.bottom>field.height+22)moved=scrollFieldBy(el,-down);
+     if(!editor&&pad.top-viewport.top>field.height+22)moved=scrollFieldBy(el,up);
+     else if(!editor&&edge-pad.bottom>field.height+22)moved=scrollFieldBy(el,-down);
      // Scrolling can be blocked by a modal or the bottom of a page; then reposition the keyboard.
      requestAnimationFrame(()=>{
        if(el!==active||panel.hidden)return;
@@ -215,7 +217,10 @@
         .filter(p=>!rectanglesOverlap(field,{left:p.left,top:p.top,right:p.left+pad.width,bottom:p.top+pad.height}))
         .sort((a,b)=>(Math.abs(a.left-pad.left)+Math.abs(a.top-pad.top))-(Math.abs(b.left-pad.left)+Math.abs(b.top-pad.top)));
        if(candidates.length)temporarilyPlacePanel(candidates[0].left,candidates[0].top);
-       else if(!moved)try{el.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'})}catch(_){}
+       else if(editor){
+         const box=editor.querySelector('.order-edit-scroll').getBoundingClientRect();
+         if(el.closest('.order-edit-scroll')&&pad.top-box.top>field.height+60)scrollFieldBy(el,up);
+       }else if(!moved)try{el.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'})}catch(_){}
        scheduleCaret();
      });
    });
@@ -343,6 +348,7 @@
    if(active===el)return;
    if(active)restore();
    if(!numericAttr(el))return;
+   if(el.closest('#linkedCosts .cost-line'))el=costEditor.prepareInput(el);
    const wasOpen=!panel.hidden;
    const mode=orientationMode();
    if(mode!==screenMode){screenMode=mode;const p=layoutPrefs[screenMode];lastPlacement=p?{left:p.left,top:p.top}:null;lastSize=p?{width:p.width,height:p.height}:null;}
@@ -365,7 +371,9 @@
        try{el.setSelectionRange(0,el.value.length)}catch(_){}
      });
    }
-   try{el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'})}catch(_){}
+   if(el.closest('#orderEditModal')){
+     if(el.closest('.order-edit-scroll'))orderEditor.keepVisible(el);
+   }else try{el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'})}catch(_){}
    // Keep readonly input without forced iPadOS focus; draw a virtual caret instead.
    scheduleCaret();ensureFieldUncovered(el);
  }
@@ -400,7 +408,9 @@
  function goNext(){
    if(!active)return;
    const scope=active.closest('.modal-sheet,.measure-card-v273,.quote-entry-shell,.all-products-editor,.order-detail-panel,.order-detail-modal,section')||document;
-   const all=[...scope.querySelectorAll(selector)].filter(el=>{
+   const inEditor=!!active.closest('#orderEditModal');
+   const all=[...scope.querySelectorAll(inEditor?selector+',.muye-ipad-field-active':selector)].filter(el=>{
+     if(inEditor&&el===active)return true;
      if(!numericAttr(el)||!el.getClientRects().length||el.closest('[hidden],[inert],[aria-hidden="true"],.hide'))return false;
      const style=getComputedStyle(el);
      return style.visibility!=='hidden'&&style.display!=='none';
@@ -409,7 +419,7 @@
    if(!next){close();return;}
    // Existing rows and values remain untouched; only move the editing target.
    const previous=active;try{previous.blur()}catch(_){}
-   restore();open(next);try{next.focus({preventScroll:true})}catch(_){}
+   restore();open(next);try{(active||next).focus({preventScroll:true})}catch(_){}
  }
  panel.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.pointerType==='pen')e.preventDefault()},{passive:false});
  let lastTouchAction=null;
