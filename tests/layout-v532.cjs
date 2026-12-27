@@ -9,6 +9,11 @@ require('./muye-helper.cjs')([320,390,440,700,768,1280,1366],async(p,a,w)=>{
   openOrderEdit(fixture.id);
  },w);
  const tap=async el=>w<=1024?el.tap():el.click();
+ a.ok(await p.evaluate(()=>{
+  const rect=q=>document.querySelector('#orderEditModal '+q).getBoundingClientRect();
+  const title=rect('.modal-head'),bar=rect('.oe-totals'),entry=rect('#editAdjustments summary'),form=rect('.order-edit-basic-row');
+  return bar.top>=title.bottom-1&&bar.top-title.bottom<=12&&entry.top>=bar.bottom-1&&entry.top-bar.bottom<=6&&entry.bottom<=form.top+1&&Math.abs(entry.left-bar.left)<2;
+ }));
  const sales=p.locator('#eSales'),paid=p.locator('#ePaid'),due=p.locator('#eReceivable');
  const rows=p.locator('#editSalesRows .sale-grid'),costs=p.locator('#linkedCosts .cost-line');
  a.equal(await p.locator('#editAdjustments').evaluate(el=>el.open),false);

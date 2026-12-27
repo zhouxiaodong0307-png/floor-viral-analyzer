@@ -5,7 +5,8 @@ require('./muye-helper.cjs')([320,390,440,768,1280],async(p,a,w)=>{
  const top=async el=>el.evaluate(n=>n.getBoundingClientRect().top);
  await p.evaluate(()=>{
   const order=structuredClone(fixture);
-  for(let i=0;i<8;i++)order.salesItems.push({name:'配件'+i,qty:2,unit:'项',price:0,subtotal:0});
+  // Keep enough items below the desktop heading to reach its sticky position.
+  for(let i=0;i<13;i++)order.salesItems.push({name:'配件'+i,qty:2,unit:'项',price:0,subtotal:0});
   localStorage.setItem(KEY,JSON.stringify([order]));openOrderEdit(order.id);
  });
  a.match(await sales.locator('.oe-kind').innerText(),/对客/);
