@@ -69,6 +69,7 @@ const costEditor=(()=>{
   discardEmpty(row);
   for(const r of host.children){
    r.classList.toggle('is-open',r===row);
+   r.querySelector('[data-cost-amount]').tabIndex=r===row?0:-1;
    r.querySelector('[data-action=toggle]').setAttribute('aria-expanded',String(r===row));
   }
  }
@@ -95,7 +96,8 @@ const costEditor=(()=>{
     ${x.linked?`<div class="cost-stats"><span>销售 <b>${money(x.sale)}</b></span></div>`:''}
     <button type="button" class="cost-result" data-action="collapse" aria-label="收起成本录入"><span></span><i aria-hidden="true"></i></button></div>
     <div class="cost-switch" role="group" aria-label="成本录入方式">${mode(false,'总价')}${mode(true,'单价')}</div>
-    <label class="cost-entry"><span class="cost-value" aria-hidden="true"></span>${field('cost','实际总成本',x.cost,'data-cost-amount '+(first?'id="'+id+'"':''))}</label>
+    <button type="button" class="cost-amount-toggle" data-action="expand"><span class="cost-value"></span></button>
+    <label class="cost-entry">${field('cost','实际总成本',x.cost,'data-cost-amount '+(first?'id="'+id+'"':''))}</label>
     ${x.unitMode?`<div class="cost-rate">
      <label class="unit-price">${field('rate','单位成本',rate)}</label>
      <span aria-hidden="true">×</span>
@@ -150,6 +152,7 @@ const costEditor=(()=>{
    r.querySelector('.cost-arrow').setAttribute('aria-label','展开'+name+'成本');
    r.querySelector('[data-cost-amount]').setAttribute('aria-label',name+'实际总成本');
    value.textContent=present(x.cost)?money(x.cost).replace(/^¥/,'')+'元':'未填';
+   value.parentElement.setAttribute('aria-label','展开'+name+'成本，'+value.textContent);
    value.classList.toggle('empty',!present(x.cost));
    r.classList.toggle('wide-amount',value.textContent.length>11);
    r.querySelector('.cost-result span').textContent=x.unitMode?value.textContent:'';

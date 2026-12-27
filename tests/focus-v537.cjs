@@ -21,10 +21,13 @@ require('./muye-helper.cjs')([320,390,440,768,1024,1280],async(p,a,w)=>{
   sample();
  });
  const amount=p.locator('#linkedCosts [data-cost-amount]').first();
- await tap(amount);await p.waitForTimeout(150);
+ await p.evaluate(()=>document.addEventListener('focusin',e=>{if(e.target.matches('input'))window.focusedInput=true},true));
+ await tap(p.locator('#linkedCosts .cost-amount-toggle').first());await p.waitForTimeout(150);
+ a.ok(await p.evaluate(()=>!window.focusedInput));
  const frames=await p.evaluate(()=>window.frames537);
  a.ok(frames.length>2&&frames.every(([tap,shadow,outline])=>tap==='rgba(0, 0, 0, 0)'&&shadow==='none'&&outline==='none'));
  a.ok(!frames[0][3]&&frames.at(-1)[3]&&frames.filter((f,i)=>i&&f[3]!==frames[i-1][3]).length===1);
+ await tap(amount);
  a.ok(await amount.evaluate(el=>el===document.activeElement));
  await amount.fill('1530');await tap(p.locator('#linkedCosts .cost-result').first());
  await tap(p.locator('#timelineButton'));a.ok(await p.locator('#editTimelineContent').isVisible());

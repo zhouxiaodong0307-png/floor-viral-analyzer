@@ -17,11 +17,15 @@ require('./muye-helper.cjs')([440,320,390,768,1280],async(p,a,w)=>{
  a.ok(await rows.evaluateAll(list=>list.every(r=>r.offsetHeight<=50&&r.scrollWidth<=r.clientWidth+1)));
  a.ok(await p.evaluate(()=>$('eMarginSummary').getBoundingClientRect().bottom<=document.querySelector('#orderEditModal .modal-actions').getBoundingClientRect().top));
  const cost=i=>rows.nth(i).locator('[data-cost-amount]');
- await cost(1).click();
+ await rows.nth(1).locator('.cost-amount-toggle').click();
+  a.ok(await p.evaluate(()=>!document.activeElement.matches('input')));
+  await cost(1).click();
  a.ok(await cost(1).evaluate(el=>document.activeElement===el));
  await cost(1).fill('4500');
  a.equal(await p.locator('#eServiceProfitSummary').innerText(),'¥9,886');
  for(const i of [3,4,5]){
+  await rows.nth(i).locator('.cost-amount-toggle').click();
+  a.ok(await p.evaluate(()=>!document.activeElement.matches('input')));
   await cost(i).click();
   await cost(i).fill('0');
   a.equal(await p.locator('.cost-line.is-open').count(),1);

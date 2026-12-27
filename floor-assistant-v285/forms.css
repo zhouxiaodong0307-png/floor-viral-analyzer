@@ -130,7 +130,7 @@
    & [data-sales-field=price]{grid-area:p}
    & #editSalesRows .oe-remove{grid-area:remove;color:#933!important;font-size:19px!important}
   & .oe-caption{line-height:17px;align-self:end}
-  & .timeline-toggle-row{display:flex;align-items:center;justify-content:flex-end;margin-top:4px}
+  & .timeline-toggle-row{display:flex;align-items:center;justify-content:space-between;padding:0 15px;gap:12px}
   & .oe-charges{margin-top:12px}
   & .oe-charges .order-edit-section-head,& #editCostDetails>summary{
    position:sticky!important;top:-5px;z-index:4;min-height:44px!important;box-sizing:border-box;
@@ -196,23 +196,32 @@
   & .cost-toggle strong{font-weight:600}
   & .cost-toggle small{width:100%;font-size:12px;color:var(--muted);font-weight:400}
   & .cost-entry{position:relative;display:flex!important;align-items:center;justify-content:flex-end;min-width:0;margin:0!important;gap:6px;min-height:44px;cursor:text}
-  & .cost-entry .cost-value{font-size:16px;color:var(--ink);font-weight:600;line-height:21px}
-  & .cost-entry .cost-value.empty{font-size:14px;color:var(--muted);font-weight:400}
+  & .cost-amount-toggle .cost-value{font-size:16px;color:var(--ink);font-weight:600;line-height:21px}
+  & .cost-amount-toggle .cost-value.empty{font-size:14px;color:var(--muted);font-weight:400}
   & .cost-line.wide-amount:not(.is-open){grid-template-columns:minmax(0,1fr) 57%}
   & #linkedCosts .cost-line:not(.is-open){
-   & .cost-entry{margin-right:24px!important}
+   & .cost-amount-toggle{
+    display:flex!important;align-items:center;justify-content:flex-end!important;min-width:0!important;width:auto!important;
+    height:auto!important;min-height:44px!important;margin:0 24px 0 0!important;padding:0!important;cursor:pointer;
+    background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+    transform:none!important;transition:none!important;text-decoration:none!important;white-space:normal!important
+   }
+   & .cost-amount-toggle:not(:focus-visible){outline:none!important}
+   /* Keep the field reachable by the iPad keypad's Next action only. */
+   & .cost-entry{position:absolute!important;top:0;right:34px;width:32px!important;height:32px!important;min-height:0!important;clip-path:inset(50%);overflow:hidden}
+   & .cost-entry,& .cost-entry input{pointer-events:none!important;opacity:0!important}
    & .cost-arrow{position:absolute;right:0;top:0;height:100%!important;width:34px!important;padding:0!important;margin:0!important;display:grid!important;place-items:center;background:none!important;box-shadow:none!important;border:0!important}
    & .cost-arrow:after{content:"";display:block;width:7px;height:7px;border-right:1.5px solid #777;border-bottom:1.5px solid #777;transform:rotate(45deg);margin:0 5px 4px 2px;flex:none}
-   & .cost-entry .cost-value{font-size:15px}
+   & .cost-amount-toggle .cost-value{font-size:15px}
   }
   & .cost-line:not(.is-open){
    position:relative;
    & .cost-head{display:contents}
-   & >:not(.cost-head,.cost-entry,.cost-arrow),& .cost-head>:not(.cost-title),& .cost-title input,& small:not(.keep){display:none!important}
+   & >:not(.cost-head,.cost-entry,.cost-amount-toggle,.cost-arrow),& .cost-head>:not(.cost-title),& .cost-title input,& small:not(.keep){display:none!important}
    & .cost-entry input{position:absolute;inset:0;opacity:0;margin:0!important;height:100%!important;max-height:none!important}
   }
   & #linkedCosts .cost-line.is-open{
-   & .cost-arrow{display:none!important}
+   & .cost-amount-toggle,& .cost-arrow{display:none!important}
    --cost-gap:10px;
    grid-template-columns:auto minmax(0,1fr) auto;gap:9px var(--cost-gap);padding:10px 12px 12px;
    box-shadow:inset 0 0 0 1px #d9d9dd;
@@ -298,8 +307,6 @@
   & .cost-totals div{display:flex;justify-content:space-between;align-items:center;min-height:34px}
   & .cost-totals div+div{border-top:1px solid var(--line)}
   & .cost-totals b{font-size:15px;font-weight:600}
-  & .edit-cost-grid>div{display:flex;align-items:center;justify-content:space-between;padding:4px 8px 0}
-  & .edit-cost-grid>div label{margin:0!important}
  }
  @media(min-width:700px) and (max-width:1023px),(min-width:1024px) and (orientation:portrait){
   #orderEditModal #linkedCosts .cost-line.is-open{
@@ -408,7 +415,7 @@
   }
   & .oe-summary .oe-count,& .oe-summary .oe-rate{font-variant-numeric:tabular-nums}
   & .cost-columns,& .cost-sale{display:none}
-  & #linkedCosts .cost-entry .cost-value.empty{background:#fff4e4;color:#895113;font-size:13px!important;border-radius:5px;padding:2px 7px;font-weight:500}
+  & #linkedCosts .cost-amount-toggle .cost-value.empty{background:#fff4e4;color:#895113;font-size:13px!important;border-radius:5px;padding:2px 7px;font-weight:500}
   & #editCostDetails .cost-totals div:first-of-type{color:#61616a}
   & #editCostDetails .cost-totals div:not(:first-of-type) b{font-size:17px;font-weight:650}
   & .cost-totals div{min-height:32px}
@@ -465,7 +472,7 @@
    & #linkedCosts .cost-line:not(.is-open){
     & .cost-head .cost-sale{display:block!important;min-width:0;text-align:right;cursor:pointer;font-size:14px}
     & .cost-sale{grid-area:1/2;color:#62636a}
-    & .cost-entry{grid-area:1/3;margin-right:0!important}
+    & .cost-amount-toggle{grid-area:1/3;margin-right:0!important}
     & .cost-title{grid-area:1/1}
    }
   }
@@ -509,19 +516,20 @@
 }
 @layer editor {
  #orderEditModal{
-  & #editCostDetails #eCostStatus[hidden],& #editCostDetails:not([open]) #costActions{display:none!important}
-  & #editCostDetails .edit-cost-grid>div{padding:0 10px!important}
-  & #editCostDetails .edit-cost-grid label,& #editCostDetails #costStateText,& #editCostDetails #costActions,& .oe-charges #editSalesToggle{
+  & #eCostStatus[hidden],& #editCostDetails:not([open]) #costActions{display:none!important}
+  & .timeline-toggle-row :is(#timelineButton,#costStateText),& #editCostDetails #costActions,& .oe-charges #editSalesToggle{
    font:400 13px/18px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif!important;
    color:#55565d!important;margin:0!important;padding:0!important;white-space:nowrap
   }
-  & #editCostDetails :is(#costStateText,#costActions),& .oe-charges #editSalesToggle{
+  & .timeline-toggle-row :is(#timelineButton,#costStateText),& #editCostDetails #costActions,& .oe-charges #editSalesToggle{
    background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;
    width:auto!important;min-width:44px!important;min-height:40px!important;height:auto!important;cursor:pointer;
    display:flex!important;align-items:center;justify-content:flex-end!important;text-align:right!important
   }
   & #editCostDetails #costActions{color:white!important;justify-content:center!important}
-  & #editCostDetails #costStateText{margin-left:auto!important}
+  & #editCostDetails[open]{border-radius:12px 12px 0 0!important}
+  & #editCostDetails[open]+.timeline-toggle-row{background:#eff0f3;border-radius:0 0 12px 12px}
+  & .timeline-toggle-row #timelineButton{margin-left:auto!important}
   & .oe-charges #editSalesToggle{margin-left:auto!important}
   & #editCostDetails .cost-totals{margin-top:3px}
   & #editCostDetails .edit-cost-fold-body{padding-bottom:0!important}
@@ -531,10 +539,10 @@
   #orderEditModal #editCostDetails>summary{gap:2px;padding:0 6px!important}
   #orderEditModal #editCostDetails[open] #costProgress{font-size:11px}
  }
- #orderEditModal :is(#editSalesToggle,#costActions,#costStateText,#editCostDetails>summary),dialog.order-actions button{
+ #orderEditModal :is(#editSalesToggle,#costActions,#costStateText,#timelineButton,#editCostDetails>summary),dialog.order-actions button{
   -webkit-tap-highlight-color:transparent;outline:none!important;box-shadow:none!important;text-decoration:none!important
  }
- #orderEditModal :is(#editSalesToggle,#costActions,#costStateText,#editCostDetails>summary):focus-visible{
+ #orderEditModal :is(#editSalesToggle,#costActions,#costStateText,#timelineButton,#editCostDetails>summary):focus-visible{
   text-decoration:none!important;font-weight:650!important
  }
  #orderEditModal #editCostDetails>summary:focus-visible{background:#3c3d43!important}

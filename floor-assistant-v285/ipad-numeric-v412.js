@@ -447,6 +447,13 @@
    }
  }
  // Hold backspace to repeat deletion; short taps still delete one character.
+ // A keypad that appears under a finger must not consume the opening tap.
+ const keyStarts=new Map();
+ panel.addEventListener('pointerdown',e=>{
+   const key=e.target.closest('button');
+   if(key)keyStarts.set(e.pointerId,key);
+ },true);
+ document.addEventListener('pointercancel',e=>keyStarts.delete(e.pointerId),true);
  let backspaceHold=null,lastRepeatedBackspace=null;
  function stopBackspaceHold(pointerId){
    if(!backspaceHold||(pointerId!=null&&backspaceHold.id!==pointerId))return false;
@@ -474,14 +481,22 @@
  },{passive:false});
  panel.addEventListener('pointercancel',e=>stopBackspaceHold(e.pointerId));
  document.addEventListener('pointerup',e=>{
+   if(!panel.contains(e.target))keyStarts.delete(e.pointerId);
    if(backspaceHold&&backspaceHold.id===e.pointerId&&!panel.contains(e.target))
      stopBackspaceHold(e.pointerId);
  },true);
  // iPad Safari may omit compatibility clicks; touch pointer-up triggers one action.
  panel.addEventListener('pointerup',e=>{
    const btn=e.target.closest('button');
+   const start=keyStarts.get(e.pointerId);
+   keyStarts.delete(e.pointerId);
    const wasRepeated=stopBackspaceHold(e.pointerId);
    if(!btn||btn.hidden||btn.disabled)return;
+   if(btn!==start&&(e.pointerType==='touch'||e.pointerType==='pen')){
+     e.preventDefault();e.stopPropagation();
+     lastTouchAction={btn,time:performance.now()};
+     return;
+   }
    if(wasRepeated){
      lastRepeatedBackspace={btn,time:performance.now()};
      if(e.pointerType==='touch'||e.pointerType==='pen'){

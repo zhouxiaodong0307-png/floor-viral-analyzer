@@ -7,8 +7,8 @@ require('./muye-helper.cjs')([320,390,440,768,1024,1280],async(p,a,w)=>{
  await open();await tap('.oe-jump');
  a.equal(await p.locator('.quick-sales,.cost-tools,#eCostStatus + .ui-select-btn').count(),0);
  a.ok(await p.evaluate(()=>{
-  const btn=$('costStateText'),label=btn.previousElementSibling,b=getComputedStyle(btn),l=getComputedStyle(label);
-  return b.fontSize===l.fontSize&&b.fontWeight===l.fontWeight&&b.color===l.color&&b.borderTopWidth==='0px'&&b.backgroundColor==='rgba(0, 0, 0, 0)'&&b.boxShadow==='none'&&Math.abs(btn.getBoundingClientRect().bottom+btn.getBoundingClientRect().top-label.getBoundingClientRect().top-label.getBoundingClientRect().bottom)<2;
+  const btn=$('costStateText'),label=$('timelineButton'),b=getComputedStyle(btn),l=getComputedStyle(label);
+  return !document.querySelector('label[for=costStateText]')&&btn.getBoundingClientRect().right<label.getBoundingClientRect().left&&b.fontSize===l.fontSize&&b.fontWeight===l.fontWeight&&b.color===l.color&&b.borderTopWidth==='0px'&&b.backgroundColor==='rgba(0, 0, 0, 0)'&&b.boxShadow==='none'&&Math.abs(btn.getBoundingClientRect().bottom+btn.getBoundingClientRect().top-label.getBoundingClientRect().top-label.getBoundingClientRect().bottom)<2;
  }));
  await tap(status);
  a.equal(await p.locator(menu+' button').count(),3);

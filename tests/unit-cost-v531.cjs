@@ -21,7 +21,9 @@ require('./muye-helper.cjs')([440,320,390,768,1280],async(p,a,w)=>{
  a.equal(await p.locator('#eServiceProfitSummary').innerText(),'¥10,648');
  a.equal(await p.locator('#eServiceCostSummary').textContent(),'¥15,382');
  await tap(row.locator('.cost-result'));
- await tap(amount);
+ await tap(row.locator('.cost-amount-toggle'));
+ a.ok(await p.evaluate(()=>!document.activeElement.matches('input')));
+ await tap(rate);
  a.equal(await rate.evaluate(el=>el===document.activeElement),true);
  await tap(row.locator('[data-unit=false]'));
  a.equal(await amount.inputValue(),'442');
