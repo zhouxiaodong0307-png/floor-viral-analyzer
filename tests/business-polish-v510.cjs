@@ -64,7 +64,9 @@ const assert=require('node:assert/strict');
    assert.equal(await editTile.getAttribute('data-profit-band'),band);
   }
   await p.evaluate(()=>{$('eCostStatus').value='partial';$('eCostStatus').dispatchEvent(new Event('change',{bubbles:true}));$('eFloorCostTotal').value='100';syncEditServiceSummary()});
-  assert.equal(await editTile.getAttribute('data-profit-band'),'yellow');assert.equal(await p.locator('#eServiceProfitLabel').textContent(),'暂估利润');
+  assert.equal(await editTile.getAttribute('data-profit-band'),'yellow');assert.equal(await p.locator('#eServiceProfitLabel').textContent(),'暂估毛利');
+  assert.equal(await p.locator('#eMarginLabel').textContent(),'暂估毛利率');
+  assert.equal(await p.locator('#eMarginSummary').textContent(),'90.00%');
   await p.evaluate(()=>closeOrderEdit());
   await p.evaluate(()=>showInternal('cost'));await p.locator('#costType').waitFor({state:'visible'});
   assert.equal(await p.locator('#costType').evaluate(el=>el.tagName),'INPUT');
