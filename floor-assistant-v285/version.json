@@ -1,7 +1,7 @@
 {
-  "version": "546",
+  "version": "547",
   "channel": "production",
   "cloudSync": "authenticated_owner_only",
   "builtAt": "2026-12-28",
-  "commit": "refs/heads/muye-v546"
+  "commit": "refs/heads/muye-v547"
 }

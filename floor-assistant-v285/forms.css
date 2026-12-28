@@ -460,7 +460,10 @@
     color:var(--muted);font-size:13px;font-weight:400;line-height:18px;text-align:left}
   & small{margin:0;font:inherit;color:inherit}
   & small:empty{display:none}
-  & .floor-pricing{overflow-wrap:anywhere}
+  & .floor-pricing{display:contents}
+  & .floor-meta{overflow:clip;column-gap:14px}
+  & .floor-meta :is(.oe-count,.oe-rate){position:relative;min-width:0;overflow-wrap:anywhere}
+  & .floor-meta :is(.oe-count,.oe-rate):before{content:"";position:absolute;left:-7px;top:50%;transform:translateY(-50%);height:11px;width:1px;background:#b9bbc2;pointer-events:none}
  }
  @media(max-width:699px){
   #orderEditModal #editSalesRows>:not(.oe-open) .oe-summary.long-numbers{
