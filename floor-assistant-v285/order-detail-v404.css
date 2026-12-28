@@ -196,3 +196,7 @@ body.m404-detail-open{overflow:hidden!important}
 
 /* V508: full-screen phone detail is a page, not a dimmed modal. Keep the list at its real brightness throughout exit. */
 @media(max-width:689px){#muyeOrderDetailV404 .m404-backdrop{background:transparent!important}#muyeOrderDetailV404 .m404-shell{box-shadow:none!important}}
+
+#muyeOrderDetailV404 .m404-floor-meta{display:flex;flex-wrap:wrap;gap:2px 14px;overflow:clip}
+#muyeOrderDetailV404 .m404-floor-meta>span{position:relative;min-width:0}
+#muyeOrderDetailV404 .m404-floor-meta>span+span::before{content:"";position:absolute;left:-7px;top:50%;transform:translateY(-50%);height:11px;width:1px;background:#b9bbc2}
