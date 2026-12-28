@@ -77,17 +77,17 @@ const assert=require('node:assert/strict');
    assert.deepEqual(normal.badges.map(x=>x.text),['50%','50%']);
    assert.equal(staged.columns,3);assert.equal(normal.columns,2);
    for(const p of [staged,normal]){
-    assert.ok(p.badges.every(x=>x.h===32&&x.w>=60&&x.w<=84),'compact payment cards');
+    assert.ok(p.badges.every(x=>x.h===24&&x.w===54),'compact payment cards');
     assert.ok(p.badges.every(x=>x.x>=p.rect.left-1&&x.right<=p.rect.right+1),'payment card within grid');
     assert.ok(p.badges.every(x=>x.textWidth+10<=x.w),'no clipped percent text');
-    assert.ok(p.badges.every(x=>x.font===thirteen.r.font && x.weight==='400'),'unified typography');
-    assert.ok(p.badges.every(x=>x.bg===thirteen.r.bg&&x.stroke===thirteen.r.stroke&&x.radius===thirteen.r.radius),'unified colors and corners');
+    assert.ok(p.badges.every(x=>x.font==='12px' && x.weight==='400'),'unified typography');
+    assert.ok(p.badges.every(x=>x.bg==='rgba(0, 0, 0, 0)'&&x.stroke==='rgb(197, 198, 203)'&&x.radius==='5px'),'unified colors and corners');
     assert.equal(p.focusFont,'16px');
     assert.deepEqual(p.amounts,[5000,5000,5000,4000,1000]);
    }
    for(const p of [result.normal100,result.stage100]){
     assert.equal(p.text,'100%');assert.ok(p.textWidth+10<=p.w,'100% text fits naturally');
-    assert.ok(p.w>=60 && p.w<=84,'100% card stays compact');
+    assert.ok(p.w===54 && p.h===24,'100% card stays compact');
    }
    assert.ok(result.documentWidth<=result.viewport+2,'no viewport-wide scroll');
    console.log('V475 compact cards',width+'x'+height,JSON.stringify({loss:[thirteen.r.w,thirteen.r.h],payment:[normal.badges[0].w,normal.badges[0].h],fullRateWidth:result.normal100.w}));

@@ -54,12 +54,12 @@ const assert=require('node:assert/strict');
    console.log('V474 computed CSS snapshot',width,JSON.stringify(entries));
    for(const x of entries){
     assert.equal(x.fontWeight,'400','refined ratio labels must be regular weight');
-    assert.equal(x.background,'rgb(18, 18, 18)','reference 1 black badge fill');
-    assert.equal(x.borderColor,'rgb(74, 74, 74)','reference 1 precise grey outline');
-    assert.equal(x.border,'1px','refined thin border');
+    assert.equal(x.background,'rgba(0, 0, 0, 0)','no payment badge fill');
+    assert.equal(x.foreground,'rgb(197, 198, 203)','muted payment text');
+    assert.equal(x.border,'0px','borderless payment ratio');
     assert.equal(x.shadow,'none','no heavy shadows');
     assert.equal(x.opacity,'1','readability preserved');
-    assert.equal(x.borderRadius,'10px','refined not-pill corner radius');
+    assert.equal(x.borderRadius,'5px','compact focus corners');
     assert.equal(x.width,entries[0].width,'exact same badge width both modes');
     assert.equal(x.height,entries[0].height,'exact same badge height both modes');
     assert.equal(x.font,entries[0].font,'same ratio typography both modes');
@@ -73,6 +73,6 @@ const assert=require('node:assert/strict');
    console.log('V474 fine-line visual parity',width+'x'+height,JSON.stringify({bg:entries[0].background,stroke:entries[0].borderColor,weight:entries[0].fontWeight,badge:[entries[0].width,entries[0].height]}));
    await context.close();
   }
-  console.log('PASS V474: image-1 refined badges, seven viewports, two payment modes, no calculation regression.');
+  console.log('PASS V474: compact payment labels, seven viewports, two payment modes, no calculation regression.');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});
