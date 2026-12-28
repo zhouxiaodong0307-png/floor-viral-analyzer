@@ -7,14 +7,14 @@ require('./muye-helper.cjs')([320,390,440,700,768,1024,1280],async(p,assert,widt
  const product=p.locator('#editProductRows .oe-summary').first();
  assert.match(await product.innerText(),/590×85×18/);
  assert.equal(await p.locator('#eOpener').isVisible(),false);
- await product.click();
+ await product.locator('b').click();
  const field=p.locator('#editProductRows [data-field=spec]').first();
  assert.ok(await field.evaluate(el=>{
   const key=el.parentNode.querySelector('.muye-spec-x');
   return el.scrollWidth<=el.clientWidth+1&&(!key||parseFloat(getComputedStyle(el).paddingRight)>=el.getBoundingClientRect().right-key.getBoundingClientRect().left);
  }));
  const row=p.locator('#editSalesRows .sale-grid').last();
- await row.locator('.oe-summary').click();
+ await row.locator('.oe-summary b').click();
  assert.equal(await row.locator('.oe-caption:visible').count(),3);
  await row.locator('[data-sales-field=qty]').fill('2');
  assert.equal(await p.locator('#eSales').inputValue(),'26768.6');

@@ -147,11 +147,6 @@
    }
    & #editSalesRows .sale-grid:not(.oe-open){position:relative}
    & #editSalesRows .sale-grid:not(.oe-open) strong{cursor:text}
-   & #editSalesRows .oe-renaming:not(.oe-open) .oe-summary strong{visibility:hidden}
-   & #editSalesRows .sale-grid.oe-renaming:not(.oe-open)>input[data-sales-title]{
-    display:block!important;position:absolute;grid-area:auto;left:10px;top:var(--title-top);transform-origin:left center;transform:translateY(-50%) scale(var(--title-scale))!important;
-    width:var(--title-width)!important;height:24px!important;min-height:0!important;z-index:1
-   }
    & [data-sales-field=qty]{grid-area:q}
    & [data-sales-field=unit]{grid-area:u}
    & [data-sales-field=price]{grid-area:p}
@@ -595,5 +590,29 @@
   & button:disabled{opacity:.55}
   & button:focus-visible{background:#ededf0!important;text-decoration:none!important;font-weight:650!important}
   & button:active{background:#f4f4f6!important}
+ }
+}
+
+@layer editor {
+ #orderEditModal {
+  & :is(.oe-summary strong,.oe-summary .oe-count,.oe-summary .oe-rate,.floor-meta small,.cost-title:has(input) strong){cursor:text;-webkit-tap-highlight-color:transparent}
+  & .oe-editing{position:relative!important}
+  & .oe-source{visibility:hidden!important}
+  & :is(#editProductRows,#linkedCosts) .oe-editing .oe-path{display:contents!important}
+  & #editProductRows .oe-editing .oe-path>:not(.oe-path,.oe-inline){display:none!important}
+  & :is(#editProductRows,#editSalesRows,#linkedCosts) .oe-editing:not(.oe-open):not(.is-open) input.oe-inline{
+   display:block!important;position:absolute!important;grid-area:auto!important;z-index:1;
+   left:var(--inline-left)!important;top:var(--inline-top)!important;width:var(--inline-width)!important;
+   transform-origin:left center;transform:translateY(-50%) scale(var(--inline-scale))!important;
+   height:23px!important;max-height:23px!important;min-height:0!important;max-width:none!important;min-width:0!important;
+   appearance:none!important;border:0!important;box-shadow:none!important;outline:none!important;
+   background:transparent!important;margin:0!important;padding:0!important;line-height:21px!important;
+   font-size:16px!important;font-weight:600!important;caret-color:var(--ink);text-align:left!important
+  }
+  & :is(#editSalesRows,#editProductRows) .oe-editing:not(.oe-open) input.oe-inline:is([data-field=price],[data-field=billArea],[data-sales-field=qty],[data-sales-field=price]){
+   text-align:right!important;font-weight:500!important;font-variant-numeric:tabular-nums
+  }
+  & .oe-inline::-webkit-inner-spin-button{appearance:none;margin:0}
+  & #linkedCosts .cost-line.is-open .cost-title input[data-key=name]{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;font-weight:600!important}
  }
 }

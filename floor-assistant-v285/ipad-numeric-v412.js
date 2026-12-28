@@ -359,9 +359,11 @@
    if(saved.type==='number')el.type='text';
    el.classList.add('muye-ipad-field-active');
    saved.activeStyles=Object.fromEntries(['outline','outline-offset','box-shadow'].map(p=>[p,{value:el.style.getPropertyValue(p),priority:el.style.getPropertyPriority(p)}]));
+   if(!el.classList.contains('oe-inline')){
    el.style.setProperty('outline','2px solid #007aff','important');
    el.style.setProperty('outline-offset','-2px','important');
    el.style.setProperty('box-shadow','0 0 0 3px rgba(0,119,255,.15)','important');
+   }
    configureExtras(el);
    panel.hidden=false;document.body.classList.add('muye-ipad-pad-visible');
    if(!wasOpen)applyLayout();
@@ -518,6 +520,7 @@
    activateButton(btn);
  });
  // Tap a digit position inside a readonly input; Safari otherwise places the virtual caret at the end.
+ let openingTap=null;
  function placeCaretAtX(el,x){
    if(el!==active||!el.isConnected)return;
    const val=el.value||'',style=getComputedStyle(el),g=textGeometry(el,style);
@@ -532,13 +535,13 @@
  }
  document.addEventListener('pointerup',e=>{
    const el=active;
-   if(el&&e.target===el&&(e.pointerType==='touch'||e.pointerType==='pen')){
+   if(el&&el!==openingTap&&e.target===el&&(e.pointerType==='touch'||e.pointerType==='pen')){
      const x=e.clientX;requestAnimationFrame(()=>placeCaretAtX(el,x));
    }
  },true);
  document.addEventListener('click',e=>{
    const el=active;
-   if(el&&e.target===el&&e.detail===1){
+   if(el&&el!==openingTap&&e.target===el&&e.detail===1){
      const x=e.clientX;requestAnimationFrame(()=>placeCaretAtX(el,x));
    }
  },true);
@@ -562,6 +565,7 @@
    if(e.pointerType==='mouse'&&e.button!==0)return;
    if(panel.contains(e.target))return;
    const el=e.target.closest?.('input');
+   openingTap=el&&el!==active&&el.type==='number'&&el.closest('#orderEditModal')?el:null;
    if(el&&numericAttr(el))open(el);
    else if(active&&e.target.closest?.('.measure-inline-symbol,.muye-spec-x'))return;
    else if(active)close();
@@ -570,5 +574,5 @@
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active){e.preventDefault();close();}},true);
  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopBackspaceHold();if(active)close()}});
  document.addEventListener('input',e=>{if(active&&e.target===active)updateFormatHint()},true);
- window.muyeIPadNumericV412={enabled:true,status:()=>({visible:!panel.hidden,field:active?.id||active?.className||null,movable:true,resizable:true,orientation:screenMode,position:lastPlacement?{...lastPlacement}:null,size:lastSize?{...lastSize}:null}),dismiss:close};
+ window.muyeIPadNumericV412={enabled:true,openField:open,status:()=>({visible:!panel.hidden,field:active?.id||active?.className||null,movable:true,resizable:true,orientation:screenMode,position:lastPlacement?{...lastPlacement}:null,size:lastSize?{...lastSize}:null}),dismiss:close};
 })();

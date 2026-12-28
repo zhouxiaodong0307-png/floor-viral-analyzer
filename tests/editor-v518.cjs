@@ -1,7 +1,7 @@
 require('./muye-helper.cjs')([320,390,768,1280],async(p,assert,width)=>{
  await p.evaluate(()=>{fixture.historyNote='现场复核';localStorage.setItem(KEY,JSON.stringify([fixture]));openOrderEdit(fixture.id)});
  await p.waitForTimeout(250);
- await p.locator('#editSalesRows .oe-summary').first().click();
+ await p.locator('#editSalesRows .oe-summary b').first().click();
  await p.locator('#editAdjustments summary').click();
  const m=await p.evaluate(()=>{
   const rect=e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(Math.round)};

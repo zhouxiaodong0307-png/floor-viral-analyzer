@@ -185,6 +185,7 @@ const costEditor=(()=>{
  // The iPad keypad may edit a readonly field without firing a native focus event.
  function prepareInput(el){
   const row=el.closest('.cost-line');
+  if(el.classList.contains('oe-inline'))return el;
   if(!row.classList.contains('is-open'))orderEditor.switchRow(row,()=>select(row));
   return row.classList.contains('by-unit')&&el.hasAttribute('data-cost-amount')?row.querySelector('[data-key=rate]'):el;
  }
@@ -195,6 +196,13 @@ const costEditor=(()=>{
  });
  host.addEventListener('click',e=>{
   const el=e.target.closest('[data-action]'),a=el?.dataset.action;if(!a)return;
+  if(a==='toggle'&&e.target.matches('strong')){
+   const row=el.closest('.cost-line'),name=row.querySelector('[data-key=name]');
+   if(name&&!row.classList.contains('is-open')){
+    orderEditor.inlineEdit(row,name,e.target);
+    return;
+   }
+  }
   if(a==='toggle'||a==='expand'||a==='collapse'){
    const row=el.closest('.cost-line');
    orderEditor.switchRow(row,()=>select(row.classList.contains('is-open')?null:row));

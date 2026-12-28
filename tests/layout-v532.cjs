@@ -41,13 +41,13 @@ require('./muye-helper.cjs')([320,390,440,700,768,1280,1366],async(p,a,w)=>{
  await paid.fill('12000');
  a.ok(!await p.locator('#ePaymentCheck').isVisible());
  await p.evaluate(()=>document.querySelector('#editSalesRows').scrollIntoView({block:'start'}));
- await tap(rows.first().locator('.oe-summary'));
+ await tap(rows.first().locator('.oe-summary b'));
  const y=async el=>el.evaluate(node=>node.getBoundingClientRect().top);
  const top=await y(rows.nth(1));
  const scrollBefore=await p.locator('.order-edit-scroll').evaluate(el=>el.scrollTop);
  const previousHeight=await rows.first().evaluate(el=>el.getBoundingClientRect().height);
  if(w===1366)a.ok(scrollBefore>=previousHeight);
- await tap(rows.nth(1).locator('.oe-summary'));
+ await tap(rows.nth(1).locator('.oe-summary b'));
  // Only a row's own height change can remain when the scroll origin clamps.
  const shrink=previousHeight-await rows.first().evaluate(el=>el.getBoundingClientRect().height);
  const offset=w===1280?Math.max(0,shrink-scrollBefore):0;
