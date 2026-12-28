@@ -31,6 +31,9 @@
   & .oe-totals input.muye-ipad-field-active{opacity:1;grid-area:2/1;position:relative;inset:auto;background:#353539!important;border-radius:6px!important}
   & .oe-totals label:not(:last-child):focus-within b{visibility:hidden}
   & .oe-totals input:not([readonly]):focus{opacity:1;grid-area:2/1;position:relative;inset:auto;background:#353539!important;border-radius:6px!important;caret-color:white}
+  & #editReceiptChange:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:6px;margin:4px var(--pad) 0;flex:none}
+  & #editReceiptChange label{font-size:13px!important;line-height:1.3;margin:0!important;overflow-wrap:anywhere;color:var(--ink)}
+  & #editReceiptDate{width:150px!important;min-width:0;height:36px!important;font-size:16px!important;padding:2px 5px!important}
   & #ePaymentCheck.warning{margin:4px var(--pad) 0!important;padding:5px 8px!important;font-size:12px!important}
   @media(max-width:520px){
    & .oe-totals.wide-amounts{grid-template-columns:1fr;gap:3px;padding:8px 12px}
