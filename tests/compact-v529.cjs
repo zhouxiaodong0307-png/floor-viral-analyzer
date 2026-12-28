@@ -4,9 +4,16 @@ require('./muye-helper.cjs')([320,375,390,440,699,700,768,1024,1280],async(p,a,w
  await product.click();
  a.equal(await p.evaluate(()=>document.activeElement.dataset.field),'species');
  const row=p.locator('#editSalesRows [data-sales-row]').first(),name=row.locator('[data-sales-field=name]');
- await row.locator('.oe-summary strong').click();
+ const title=row.locator('.oe-summary strong');
+ const height=await row.evaluate(el=>el.offsetHeight);
+ await (w<=1024?title.tap():title.click());
  a.ok(await name.evaluate(el=>el===document.activeElement));
- a.equal(await row.locator('.oe-caption:visible').count(),3);
+ a.equal(await row.locator('.oe-caption:visible').count(),0);
+ a.equal(await row.evaluate(el=>el.offsetHeight),height);
+ a.ok(await name.evaluate(el=>{
+  const s=getComputedStyle(el);
+  return s.boxShadow==='none'&&s.borderTopWidth==='0px'&&s.backgroundColor==='rgba(0, 0, 0, 0)'&&el.getBoundingClientRect().right<=el.closest('.sale-grid').querySelector('.oe-summary b').getBoundingClientRect().left;
+ }));
  a.equal(await row.locator('.oe-summary strong').isVisible(),false);
  a.ok(await row.evaluate(r=>r.offsetHeight<150&&r.scrollWidth<=r.clientWidth+1));
  await name.fill('现场安装费');

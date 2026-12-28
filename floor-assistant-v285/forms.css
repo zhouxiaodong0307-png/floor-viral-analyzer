@@ -140,7 +140,18 @@
    & .oe-unit{grid-area:unit}
    & .oe-price{grid-area:price}
    & #editSalesRows input[data-sales-field=name]{grid-area:field;font-weight:600!important;padding:0 3px!important;margin:0!important;background:transparent!important;border-color:transparent!important}
-   & #editSalesRows input[data-sales-field=name]:focus{background:white!important;border-color:#aaa!important}
+   & #editSalesRows .sale-grid input[data-sales-title],& #editSalesRows .sale-grid input[data-sales-title]:focus{
+    border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;
+    padding:0!important;border-radius:0!important;appearance:none;caret-color:var(--ink);
+    font-size:16px!important;line-height:21px!important;-webkit-tap-highlight-color:transparent
+   }
+   & #editSalesRows .sale-grid:not(.oe-open){position:relative}
+   & #editSalesRows .sale-grid:not(.oe-open) strong{cursor:text}
+   & #editSalesRows .oe-renaming:not(.oe-open) .oe-summary strong{visibility:hidden}
+   & #editSalesRows .sale-grid.oe-renaming:not(.oe-open)>input[data-sales-title]{
+    display:block!important;position:absolute;grid-area:auto;left:10px;top:var(--title-top);transform-origin:left center;transform:translateY(-50%) scale(var(--title-scale))!important;
+    width:var(--title-width)!important;height:24px!important;min-height:0!important;z-index:1
+   }
    & [data-sales-field=qty]{grid-area:q}
    & [data-sales-field=unit]{grid-area:u}
    & [data-sales-field=price]{grid-area:p}
