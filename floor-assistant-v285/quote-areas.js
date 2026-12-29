@@ -46,8 +46,9 @@ const quoteAreas=(()=>{
   const row=area.closest('.quote-billing');
   const restore=row.querySelector('button');
   restore.hidden=!confirmed&&!manual(area);
-  restore.textContent=confirmed?'恢复自动计价':'恢复量房同步';
-  row.querySelector('small').textContent=confirmed?'手动计价':manual(area)?'实际面积已手填':'自动计价';
+  restore.textContent=confirmed?'自动':'同步';
+  restore.title=confirmed?'恢复自动计价':'恢复量房同步';
+  restore.setAttribute('aria-label',restore.title);
   return {lineId:id(area),billArea:value,billAreaManual:confirmed};
  }
  function allocation(){
