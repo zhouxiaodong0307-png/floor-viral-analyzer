@@ -9,7 +9,7 @@ require('./muye-helper.cjs')([440,320,390,768,1280],async(p,a,w)=>{
   localStorage.setItem(KEY,JSON.stringify([o]));openOrderEdit(o.id);
  });
  const jump=p.locator('.oe-jump'),rows=p.locator('#linkedCosts .cost-line');
- await jump.click();
+ if(w<=1024)await jump.click();
  await p.waitForFunction(label=>document.querySelector('.oe-jump').textContent.includes(label),w>=1024?'收起成本':'订单信息');
  a.deepEqual(await p.locator('.oe-totals b').allTextContents(),['¥26,030','¥11,550','¥14,480']);
  a.deepEqual(await rows.locator('.cost-value').allTextContents(),['10,000元','4,460元','1,164元','未填','未填','未填','80元','400元']);

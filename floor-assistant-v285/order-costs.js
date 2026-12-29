@@ -1,6 +1,8 @@
 // The editor owns this draft. Saving is the only operation that writes order data.
 const costEditor=(()=>{
  const host=$('linkedCosts'),fold=$('editCostDetails'),pref='muye.cost.open';
+ // A narrow desktop window still starts expanded. Only touch layouts store the fold preference.
+ const desktop=matchMedia('(pointer: fine)');
  let lines=[],active=false,initial='',originalStatus='',statusChanged=false;
  const present=v=>v!=null&&v!=='';
  const round=v=>Number(v.toFixed(2));
@@ -238,7 +240,7 @@ const costEditor=(()=>{
    return;
   }
  }
- fold.addEventListener('toggle',()=>{if(!fold.open)select(null);if(active)localStorage.setItem(pref,fold.open?'1':'0')});
+ fold.addEventListener('toggle',()=>{if(!fold.open)select(null);if(active&&!desktop.matches)localStorage.setItem(pref,fold.open?'1':'0')});
  $('eCostStatus').addEventListener('change',()=>{statusChanged=true;summary()});
  return {
   prepareInput,nextMissing,hasMissing:()=>lines.some(x=>!present(x.cost)),reset(){active=false;draftId=null},
@@ -246,7 +248,7 @@ const costEditor=(()=>{
    lines=Array.isArray(o.costLines)?structuredClone(o.costLines):[];
    reconcile();if(!o.costLines)migrate(o,b);
    initial=signature();originalStatus=orderCostStatus(o);statusChanged=false;
-   active=true;fold.open=localStorage.getItem(pref)==='1';render();
+   active=true;fold.open=desktop.matches||localStorage.getItem(pref)==='1';render();
   },
   sync(){
    if(!active)return;

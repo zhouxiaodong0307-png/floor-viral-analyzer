@@ -3,7 +3,8 @@ require('./muye-helper.cjs')([320,390,440,768,1024,1280],async(p,a,w)=>{
  const tap=async sel=>w<=1024?p.locator(sel).tap():p.locator(sel).click();
  const open=async()=>p.evaluate(()=>openOrderEdit(fixture.id));
  await p.evaluate(()=>{fixture.historyNote='原有备注';localStorage.setItem(KEY,JSON.stringify([fixture]))});
- await open();await tap('.oe-jump');
+ await open();
+ if(w<=1024)await tap('.oe-jump');
  const rows=p.locator('#linkedCosts .cost-line');
  a.equal(await p.locator('.cost-columns').textContent(),'项目销售额成本');
  for(const i of [0,1]){

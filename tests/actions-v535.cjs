@@ -4,7 +4,8 @@ require('./muye-helper.cjs')([320,390,440,768,1024,1280],async(p,a,w)=>{
  const open=async()=>p.evaluate(()=>openOrderEdit(fixture.id));
  const menu='dialog.order-actions',status='#costStateText',save='#orderEditModal .modal-actions .primary';
  const rows=p.locator('#linkedCosts .cost-line');
- await open();await tap('.oe-jump');
+ await open();
+ if(w<=1024)await tap('.oe-jump');
  a.equal(await p.locator('.quick-sales,.cost-tools,#eCostStatus + .ui-select-btn').count(),0);
  a.ok(await p.evaluate(()=>{
   const btn=$('costStateText'),label=$('timelineButton'),b=getComputedStyle(btn),l=getComputedStyle(label);

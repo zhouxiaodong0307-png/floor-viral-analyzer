@@ -4,8 +4,9 @@ const assert=require('node:assert/strict');
 (async()=>{
   const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
   try{
-    for(const [width,height] of [[375,812],[430,932],[768,1024],[1024,768]]){
-      const ctx=await browser.newContext({viewport:{width,height}});
+    for(const [width,height] of [[375,812],[430,932],[768,1024],[1024,768],[840,910],[1280,800]]){
+      const desktop=width===840||width===1280;
+      const ctx=await browser.newContext({viewport:{width,height},hasTouch:!desktop});
       const page=await ctx.newPage();
       page.on('dialog',async d=>d.accept());
       await page.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8765/')?r.continue():r.abort());
@@ -23,6 +24,7 @@ const assert=require('node:assert/strict');
           eventHistory:[{type:'创建',text:'创建订单',date:'2026-11-21T08:00:00Z'}]
         };
         localStorage.setItem(KEY,JSON.stringify([order]));
+        localStorage.setItem('muye.cost.open','0');
         openOrderEdit(94188);
       });
       const modal=page.locator('#orderEditModal'),details=modal.locator('#editCostDetails');
@@ -33,15 +35,16 @@ const assert=require('node:assert/strict');
       assert.equal(await modal.isVisible(),true);
       assert.equal(await details.count(),1);
       assert.equal(await summary.innerText().then(s=>s.includes('成本明细')),true);
-      assert.equal(await details.evaluate(el=>el.open),false,'cost details must start closed');
-      assert.equal(await ledger.isVisible(),false,'cost fields hidden by native details');
-      assert.equal(await metrics.isVisible(),false,'cost summary collapsed with cost fields');
+      assert.equal(await details.evaluate(el=>el.open),desktop,'cost details initial visibility');
+      assert.equal(await ledger.isVisible(),desktop,'cost fields visibility');
+      assert.equal(await metrics.isVisible(),desktop,'cost summary matches cost fields');
       assert.equal(await timeline.evaluate(el=>el.open),false,'operation history stays separately collapsed');
       assert.equal(await modal.getByRole('button',{name:'保存修改'}).isVisible(),true,'save controls remain visible');
       // DOM values are retained while folded and can still be used for calculations.
       assert.equal(await modal.locator('#eFloorCostTotal').inputValue(),'2500');
       assert.equal(await modal.locator('#eBattenCostTotal').inputValue(),'300');
       const initial=await page.evaluate(()=>JSON.stringify(orders()));
+      if(desktop)await summary.click();
       await summary.click();
       assert.equal(await details.evaluate(el=>el.open),true,'tap to expand');
       assert.equal(await ledger.isVisible(),true);
@@ -57,11 +60,11 @@ const assert=require('node:assert/strict');
       assert.equal(await page.evaluate(()=>JSON.stringify(orders())),initial,'folding cannot mutate stored order');
       await modal.getByRole('button',{name:'取消'}).click();
       assert.equal(await modal.isVisible(),false);
-      // Opening the same or another order must always restore default collapsed state.
+      // Opening the same or another order must restore the device default after manual collapse.
       await page.evaluate(()=>openOrderEdit(94188));
-      assert.equal(await details.evaluate(el=>el.open),false,'reopening starts collapsed');
+      assert.equal(await details.evaluate(el=>el.open),desktop,'reopening respects device');
       assert.equal(await modal.locator('#eFloorCostTotal').inputValue(),'2500','canceled unsaved edits are not retained');
-      await summary.click();
+      if(!desktop)await summary.click();
       await modal.locator('#eFloorCostTotal').fill('2800');
       await modal.getByRole('button',{name:'保存修改'}).click();
       const result=await page.evaluate(()=>orders().find(o=>o.id===94188));
@@ -69,7 +72,7 @@ const assert=require('node:assert/strict');
       assert.equal(result.costBreakdown.floor,2800,'expanded cost input saves correctly');
       assert.equal(result.costBreakdown.batten,300,'other costs unchanged');
       assert.equal(result.status,'进行中','order status unchanged');
-      console.log('PASS V488 default-folded cost ledger',width);
+      console.log('PASS V488 device-aware cost ledger',width);
       await ctx.close();
     }
   }finally{await browser.close()}

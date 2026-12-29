@@ -31,7 +31,7 @@ require('./muye-helper.cjs')([320,375,390,440,768,1024,1280],async(p,a,w)=>{
  a.equal(await quick.locator('button:visible').count(),5);
  a.equal(await quick.locator('button small').count(),3);
  await p.keyboard.press('Escape');
- await touch(p.locator('.oe-jump'));
+ if(w<=1024)await touch(p.locator('.oe-jump'));
  a.equal(await p.locator('.cost-columns').isVisible(),w>=700);
  a.ok(await p.evaluate(()=>{
   const left=document.querySelector('.oe-public').getBoundingClientRect(),right=document.querySelector('.oe-private').getBoundingClientRect();

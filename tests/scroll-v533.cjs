@@ -13,7 +13,7 @@ require('./muye-helper.cjs')([320,390,440,768,1280],async(p,a,w)=>{
  a.match(await fold.locator('.oe-kind').innerText(),/内部/);
  await body.evaluate(s=>{s.scrollTop+=s.querySelector('.oe-charges').getBoundingClientRect().top-s.getBoundingClientRect().top+90});
  a.ok(Math.abs(await top(sales.locator('.order-edit-section-head'))-await top(body))<3);
- await tap(root.locator('.oe-jump'));
+ if(w<=1024)await tap(root.locator('.oe-jump'));
  await tap(rows.first().locator('.cost-arrow'));
  a.ok(await rows.first().evaluate(r=>r.classList.contains('is-open')&&!document.activeElement.matches('input')));
  await tap(rows.first().locator('.cost-result'));

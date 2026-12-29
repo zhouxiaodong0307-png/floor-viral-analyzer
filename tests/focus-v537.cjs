@@ -7,7 +7,7 @@ require('./muye-helper.cjs')([320,390,440,768,1024,1280],async(p,a,w)=>{
   const box=s=>el.querySelector(s).getBoundingClientRect();
   return box('small').top>=box('strong').bottom-1&&box('small').left===box('strong').left&&box('.oe-count').left-box('small').right<=14&&el.scrollWidth<=el.clientWidth+1;
  }));
- await tap(p.locator('.oe-jump'));
+ if(w<=1024)await tap(p.locator('.oe-jump'));
  await tap(p.locator('#costActions'));
  a.ok(await p.evaluate(()=>[...document.querySelectorAll('#editCostDetails summary,#editCostDetails summary *,dialog.order-actions button')].every(el=>getComputedStyle(el).textDecorationLine==='none')));
  await p.keyboard.press('Escape');

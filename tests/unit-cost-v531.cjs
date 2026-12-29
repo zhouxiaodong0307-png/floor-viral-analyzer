@@ -9,7 +9,7 @@ require('./muye-helper.cjs')([440,320,390,768,1280],async(p,a,w)=>{
   localStorage.setItem(KEY,JSON.stringify([o]));openOrderEdit(o.id);
  });
  const jump=p.locator('.oe-jump'),rows=p.locator('#linkedCosts .cost-line');
- await jump.click();
+ if(w<=1024)await jump.click();
  const row=rows.nth(2),amount=row.locator('[data-cost-amount]'),rate=row.locator('[data-key=rate]'),quantity=row.locator('[data-key=quantity]');
  const tap=async l=>w<1025?l.tap():l.click();
  await tap(row.locator('.cost-toggle'));

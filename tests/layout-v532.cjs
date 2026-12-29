@@ -57,7 +57,7 @@ require('./muye-helper.cjs')([320,390,440,700,768,1280,1366],async(p,a,w)=>{
   await rows.nth(1).locator('[data-sales-field=price]').press('Tab');
   a.ok(await rows.nth(2).locator('[data-sales-field=name]').evaluate(el=>el===document.activeElement));
  }
- await tap(p.locator('.oe-jump'));
+ if(w<=1024)await tap(p.locator('.oe-jump'));
  await tap(costs.first().locator('.cost-toggle'));
  const before=await y(costs.nth(1));
  await tap(costs.nth(1).locator('.cost-toggle'));

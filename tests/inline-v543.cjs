@@ -28,7 +28,7 @@ require('./muye-helper.cjs')([320,390,440,768,1024,1280],async(p,a,w)=>{
  await change(item,'.oe-count','62',true);
  await change(item,'.oe-rate','16.5',true);
  a.equal(await item.locator('.oe-summary b').innerText(),'¥1,023');
- await tap(p.locator('.oe-jump'));
+ if(w<=1024)await tap(p.locator('.oe-jump'));
  await change(p.locator('#linkedCosts .cost-line').last(),'.cost-toggle strong','物流费');
  await tap(p.locator('#orderEditModal .modal-actions .primary'));
  const order=await p.evaluate(()=>orders()[0]),floor=order.products[0];
