@@ -42,41 +42,38 @@ assert.match(printCss,/@media print[\s\S]*?\.mr-print-window \.mr-sheet\{[^}]*wi
  assert.equal(manual.value,7.5,'Manual editing remains functional');
  // Quote section title alignment: same outer-card left edge and heading inset.
  await page.waitForSelector('#quote .quote-entry-shell .quote-entry-shell-title');
- await page.waitForSelector('#quote details.quote-compact-details.quote-entry-optional:not(.quote-compact-note) > summary .quote-section-title-label');
+ assert.equal(await page.locator('#quote .quote-entry-shell #qaToggle[aria-controls="quoteAccessories"]').count(),1);
+ assert.equal(await page.locator('#quote .quote-entry-shell #quoteAccessories[hidden]').count(),1);
  const titles=await page.evaluate(()=>{
-  const selectors=['#quote .measure-card-v273 .measure-head .quote-section-title-label','#quote .quote-entry-shell .quote-entry-shell-title','#quote details.quote-compact-details.quote-entry-optional:not(.quote-compact-note)>summary .quote-section-title-label'];
+  const selectors=['#quote .measure-card-v273 .measure-head .quote-section-title-label','#quote .quote-entry-shell .quote-entry-shell-title'];
   return selectors.map(sel=>{const el=document.querySelector(sel);const r=el.getBoundingClientRect();return {left:r.left,top:r.top,width:r.width};});
  });
- assert.ok(Math.max(...titles.map(x=>x.left))-Math.min(...titles.map(x=>x.left))<=3,'①②③ title start edges must align: '+JSON.stringify(titles));
+ assert.ok(Math.max(...titles.map(x=>x.left))-Math.min(...titles.map(x=>x.left))<=3,'①② title start edges must align: '+JSON.stringify(titles));
  for(const [width,height] of [[375,812],[390,844],[430,932],[768,1024],[1024,768],[1194,834],[1366,1024]]){
    await page.setViewportSize({width,height});
    const positions=await page.evaluate(()=>[
      '#quote .measure-card-v273 .measure-head .quote-section-number',
      '#quote .quote-entry-shell .quote-entry-shell-title .quote-section-number',
-     '#quote details.quote-compact-details.quote-entry-optional:not(.quote-compact-note)>summary .quote-section-number'
    ].map(sel=>document.querySelector(sel)?.getBoundingClientRect().left));
-   assert.ok(positions.every(Number.isFinite),'all three section badges present: '+positions);
+   assert.ok(positions.every(Number.isFinite),'both section badges present: '+positions);
    console.log(`Badge geometry ${width}px: ${positions}`);
-   if(width<=768) assert.ok(Math.max(...positions)-Math.min(...positions)<=3,`${width}px: ①②③ badge left edges should align: ${positions}`);
+   if(width<=768) assert.ok(Math.max(...positions)-Math.min(...positions)<=3,`${width}px: ①② badge left edges should align: ${positions}`);
  }
  await page.setViewportSize({width:1024,height:768});
  // Deliberately simulate Safari's uneven inner padding, then assert real-device correction.
  const simulated=await page.evaluate(async()=>{
    const area=document.querySelector('#quote .measure-card-v273 .measure-head .quote-section-number');
    const a=document.querySelector('#quote .quote-entry-shell .quote-entry-toolbar');
-   const b=document.querySelector('#quote details.quote-compact-details.quote-entry-optional:not(.quote-compact-note)>summary');
    a.style.setProperty('padding-left','26px','important');
-   b.style.setProperty('padding-left','26px','important');
    if(typeof window.muyeAlignQuoteBadgesV448!=='function')throw new Error('Missing V448 recalibration');
    window.muyeAlignQuoteBadgesV448();
    await new Promise(resolve=>requestAnimationFrame(resolve));
    const badgeNodes=[
      area,
      document.querySelector('#quote .quote-entry-shell .quote-section-number'),
-     document.querySelector('#quote details.quote-compact-details.quote-entry-optional:not(.quote-compact-note)>summary .quote-section-number')
    ];
    const xs=badgeNodes.map(el=>el.getBoundingClientRect().left);
-   a.style.removeProperty('padding-left');b.style.removeProperty('padding-left');
+   a.style.removeProperty('padding-left');
    window.dispatchEvent(new Event('resize'));
    return xs;
  });
