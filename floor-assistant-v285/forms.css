@@ -5,7 +5,7 @@
   --pad:20px;overflow:clip!important;
   top:var(--editor-top,0px)!important;bottom:auto!important;height:100vh!important;height:var(--editor-height,100dvh)!important;box-sizing:border-box!important;--line:#e7e7ea;--ink:#18181b;--muted:#66666e;
   padding:12px!important;align-items:center!important;font-variant-numeric:tabular-nums;
-  & .order-edit-sheet{width:min(840px,100%)!important;max-width:100%!important;overflow:clip!important;height:min(920px,95dvh)!important;max-height:100%!important;padding:0!important;border-radius:18px!important;background:white!important;color:var(--ink)}
+  & .order-edit-sheet{width:var(--work-window-w)!important;max-width:100%!important;overflow:clip!important;height:var(--work-window-h)!important;max-height:100%!important;padding:0!important;border-radius:18px!important;background:white!important;color:var(--ink)}
   & .modal-head,& .modal-actions{display:flex!important;align-items:center!important;gap:12px!important;padding:10px var(--pad)!important;margin:0!important;box-shadow:none!important;background:white!important}
   & .modal-head{border-bottom:1px solid var(--line)!important}
   & .modal-head h2{font-size:18px!important;line-height:24px!important;margin:0!important;white-space:nowrap}
@@ -189,7 +189,7 @@
 
  }
  @media(min-width:700px){
-  #orderEditModal{align-items:flex-start!important;padding-top:max(12px,2.5dvh,50dvh - 460px)!important}
+  #orderEditModal{align-items:flex-start!important;padding-top:max(12px,2.5dvh)!important}
   #orderEditModal .edit-product-card.oe-open .order-product-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)!important}
   #orderEditModal .edit-product-card.oe-open .order-product-pricing-grid{grid-column:auto!important}
  }
@@ -510,7 +510,6 @@
  @media(min-width:1024px) and (orientation:landscape){
   #orderEditModal{
    --pad:16px;
-   & .order-edit-sheet{width:min(1260px,100%)!important}
    & .oe-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
    & .oe-private{border-left:1px solid var(--line);padding-left:18px}
    & #editCostDetails{margin-top:0!important}
@@ -707,6 +706,30 @@
     & input[data-sales-title]{height:26px!important;min-height:26px!important}
     & .oe-check-charge{grid-area:note;font-size:11px;line-height:16px;text-wrap:balance}
    }
+  }
+ }
+}
+
+
+/* Large business windows share a viewport budget. Keep menus and print layouts independent. */
+@layer editor {
+ :root{--work-window-w:94vw;--work-window-h:95vh}
+ @supports(height:100dvh){:root{--work-window-h:95dvh}}
+ @media(max-width:699px){:root{--work-window-w:100%}}
+ @media screen {
+  :is(#paymentModal,#returnRefundModal,#quoteDraftModal,#contractModal,#settlementModal,#businessListModal,#installOrderPicker).modal-mask{
+   padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))!important;
+   & > .modal-sheet{
+    width:var(--work-window-w)!important;max-width:100%!important;
+    max-height:min(100%,var(--work-window-h))!important;overflow-y:auto!important;box-sizing:border-box
+   }
+  }
+  #customerCopyFallbackV254,#muyeProfitEditorV407{padding:8px!important;box-sizing:border-box}
+  #customerCopyFallbackV254 > div,#muyeProfitEditorV407 .m407-profit-sheet{
+   width:var(--work-window-w)!important;max-width:100%!important;max-height:min(100%,var(--work-window-h))!important;overflow-y:auto
+  }
+  @media(min-width:690px){
+   #muyeOrderDetailV404 .m404-shell{width:var(--work-window-w)!important;max-width:100%!important;height:var(--work-window-h)!important}
   }
  }
 }

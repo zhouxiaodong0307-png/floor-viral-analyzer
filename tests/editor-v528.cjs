@@ -22,6 +22,8 @@ require('./muye-helper.cjs')([320,390,440,700,768,1024,1280],async(p,assert,widt
  await p.evaluate(()=>{$('editCostDetails').open=true;$('editCostDetails').scrollIntoView({behavior:'instant'})});
  assert.ok(await p.evaluate(()=>{
   const sheet=document.querySelector('.order-edit-sheet');
+  const bounds=sheet.getBoundingClientRect();
+  if(bounds.width<innerWidth*.90||bounds.height<innerHeight*.90||bounds.left<0||bounds.right>innerWidth+1)return false;
   const body=sheet.querySelector('.order-edit-scroll'),r=body.getBoundingClientRect();
   const foot=sheet.querySelector('.modal-actions').getBoundingClientRect();
   return sheet.querySelector('.modal-head').getBoundingClientRect().top>=-1&&foot.bottom<=innerHeight+1&&r.bottom<=foot.top+1&&body.scrollWidth<=body.clientWidth+1;
