@@ -64,3 +64,36 @@ body .app #quote .result.quote-result-card{margin-top:10px!important}
   }
 }
 @media(max-width:350px){body .app #quote .v476-step-status{font-size:10px;max-width:47%}}
+
+/* Project fields and accessories use the same two-column grid. */
+body .app #quote .quote-entry-shell:not(.is-collapsed) .v476-step-status,
+body .app #quote #quoteAccessories[hidden],
+body .app #quote #quoteAccessories [hidden]{display:none!important}
+body .app #quote .quote-entry-shell.is-collapsed .v476-step-status{max-width:none;min-width:0}
+body .app #quote #qaToggle{
+ display:inline-flex!important;align-items:center;justify-content:center;
+ width:auto!important;min-width:0!important;height:33px!important;min-height:33px!important;
+ margin:0!important;padding:0 9px!important;white-space:nowrap!important;
+ font:500 12px/1.2 -apple-system,"PingFang SC",sans-serif!important;
+ border:1px solid #dedee0!important;border-radius:9px!important;background:#f6f6f6!important;color:#222!important;box-shadow:none!important
+}
+body .app #quote #qaToggle[aria-expanded=true]{background:#202023!important;color:#fff!important;border-color:#202023!important}
+body .app #quote .quote-entry-head-actions .quote-compact-note>summary{background:transparent!important;border-color:transparent!important;padding:0 4px!important;color:#60616a!important}
+#quote #quoteAccessories{margin-top:16px;padding:12px 0 0;border-top:1px solid #e5e5e8;font-variant-numeric:tabular-nums}
+#quote #quoteAccessories .qa-header{display:flex;align-items:center;gap:12px;min-height:28px;font-size:15px}
+#quote #qaSubtotal{margin-left:auto;font-weight:600}
+#quote #quoteAccessories button{display:inline-flex;align-items:center;justify-content:center;width:auto;min-height:30px;padding:0 6px;margin:0;border:0;background:none;color:#52535a;box-shadow:none;font-size:13px;font-weight:500}
+#quote #qaOptions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+#quote #qaOptions button{background:#f4f4f6;color:#29292d;border-radius:8px;height:34px;padding:0 9px}
+#quote #qaFields:not(:has(>div:not([hidden]))){display:none!important}
+#quote #qaFields{margin-top:10px!important}
+#quote #qaFields .qa-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:inherit;grid-column:1/-1}
+#quote #qaFields .qa-single,#quote #qaFields .qa-pair>div{position:relative;min-width:0}
+#quote #qaFields input{text-align:right}
+#quote #qaFields .qa-remove{position:absolute;right:-5px;top:-6px;min-height:26px;height:26px;width:26px;padding:4px;color:#777881}
+@media(max-width:385px){
+ body .app #quote .quote-entry-shell:not(.is-collapsed) .quote-entry-toolbar{gap:3px!important;padding-right:8px!important}
+ body .app #quote #qaToggle,body .app #quote .quote-entry-head-actions .quote-add-floor-cell .inline-add-floor{padding:0 6px!important;font-size:12px!important}
+ body .app #quote .quote-entry-toolbar .quote-entry-head-actions{gap:4px!important}
+ #quote #qaOptions button{padding:0 5px;font-size:12px}
+}

@@ -16,7 +16,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
      const outerEl=document.querySelector('#quote>.box');const outer=rect(outerEl);const padding=parseFloat(getComputedStyle(outerEl).paddingLeft);
      const measure=rect(document.querySelector('#quote .measure-card-v273'));
      const floor=rect(document.querySelector('#quote .quote-entry-shell'));
-     const accessory=rect(document.querySelector('#quote details.quote-entry-optional:not(.quote-compact-note)'));
+     const accessory=rect(document.querySelector('#quote .quote-entry-shell #quoteAccessories'));
      return {nav,navPadding,section,outer,padding,measure,floor,accessory,viewport:innerWidth,scroll:document.documentElement.scrollWidth,appVersion:document.querySelector('meta[name="app-version"]')?.content,
        navButtons:[...document.querySelectorAll('.client-nav button')].map(b=>({width:b.getBoundingClientRect().width,scroll:b.scrollWidth,client:b.clientWidth})),
        floorHeight:document.querySelector('#quote .quote-entry-toolbar').getBoundingClientRect().height};
@@ -30,7 +30,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     assert.ok(Math.abs(x.nav.left+x.navPadding-5)<=2,'top nav content starts at 9px at '+w);
     assert.equal(x.padding,7,'quote outer content padding 7px at '+w);
     assert.ok(x.measure.left>=x.outer.left&&x.measure.right<=x.outer.right+1,'measurement in quote panel');
-    assert.ok(Math.abs(x.floor.left-x.accessory.left)<2,'two compact accordions aligned');
+    assert.equal(x.accessory.width,0,'accessories nested and hidden');
+    assert.ok(Math.abs(x.floor.left-x.measure.left)<3,'project checklist aligned with measurements');
     assert.ok(x.floorHeight>=39&&x.floorHeight<=43,'accordion remains compact');
    }
    console.log('V478 mobile width',w,JSON.stringify({nav:x.nav.left,section:x.section.left,measure:x.measure.width,floor:x.floor.width}));

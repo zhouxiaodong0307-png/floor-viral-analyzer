@@ -15,18 +15,17 @@ const fs=require('node:fs');
    const snapshot=()=>page.evaluate(()=>{
     show('quote');
     const shell=document.querySelector('#quote .quote-entry-shell');
-    const optional=document.querySelector('#quote details.quote-entry-optional:not(.quote-compact-note)');
-    const head=shell.querySelector('.quote-entry-toolbar'),summary=optional.querySelector('summary');
-    const a=head.getBoundingClientRect(),b=summary.getBoundingClientRect();
-    const floorStatus=shell.querySelector('.v476-step-status'),auxStatus=summary.querySelector('.v476-step-status');
+    const optional=shell.querySelector('#quoteAccessories');
+    const head=shell.querySelector('.quote-entry-toolbar');
+    const a=head.getBoundingClientRect(),b=optional.getBoundingClientRect();
+    const floorStatus=shell.querySelector('.v476-step-status');
     return {floorHeight:a.height,auxHeight:b.height,floorTop:a.y,auxTop:b.y,
-      floorCollapsed:shell.classList.contains('is-collapsed'),auxCollapsed:!optional.open,
+      floorCollapsed:shell.classList.contains('is-collapsed'),auxCollapsed:optional.hidden,
       floorStatus:floorStatus.textContent,floorHidden:floorStatus.hidden,
-      auxStatus:auxStatus.textContent,auxHidden:auxStatus.hidden,
+      label:shell.querySelector('.quote-entry-shell-title').textContent,
       fullWidth:document.documentElement.scrollWidth,view:innerWidth,
       floorWidth:a.width,auxWidth:b.width,
       floorSummaryOverflow:floorStatus.scrollWidth>floorStatus.clientWidth+1,
-      auxSummaryOverflow:auxStatus.scrollWidth>auxStatus.clientWidth+1,
       noImages:!shell.querySelector('img')&&!optional.querySelector('img'),
       editorHidden:getComputedStyle(shell.querySelector('.quote-entry-shell-body')).display==='none',
       auxInputs:optional.querySelectorAll('input').length,
@@ -34,9 +33,10 @@ const fs=require('node:fs');
    });
    let result=await snapshot();
    assert.equal(result.floorHeight,width<=700?40:42,'floor compact height '+width);
-   assert.equal(result.auxHeight,width<=700?40:42,'aux compact height '+width);
+   assert.equal(result.auxHeight,0,'no standalone accessory row');
+   assert.equal(result.label,'2项目清单');
    assert.ok(result.floorCollapsed&&result.auxCollapsed&&result.editorHidden);
-   assert.ok(result.floorHidden&&result.auxHidden,'no fake selected items in default quote');
+   assert.ok(result.floorHidden,'no fake selected items in default quote');
    assert.ok(result.noImages,'floor and accessories no images');
    assert.ok(result.auxInputs>=6,'all accessory fields remain');
    assert.ok(result.fullWidth<=result.view+2,'no horizontal overflow');
@@ -55,38 +55,46 @@ const fs=require('node:fs');
     $('material').value='10';$('material').dispatchEvent(new Event('input',{bubbles:true}));
     calc();
    });
-   await page.waitForFunction(()=>document.querySelector('#quote .quote-entry-shell .v476-step-status').textContent.includes('2 项')&&document.querySelector('#quote details.quote-entry-optional .v476-step-status').textContent.includes('2 项'));
+   const waitForStatus=text=>page.waitForFunction(s=>document.querySelector('#quote .quote-entry-shell .v476-step-status').textContent===s,text);
+   await waitForStatus('地板 2 款 · 37㎡ · 辅材 2 项');
    result=await snapshot();
-   assert.equal(result.floorStatus,'已选 2 项 · 37㎡','two genuinely filled floor products with whole-square area');
-   assert.equal(result.auxStatus,'已选 2 项','only positive quantities/fees count');
-   assert.equal(result.floorHidden,false);assert.equal(result.auxHidden,false);
-   assert.ok(!result.floorSummaryOverflow&&!result.auxSummaryOverflow,'selection summaries fit without truncation at '+width);
+   assert.ok(!result.floorHidden&&!result.floorSummaryOverflow,'selection fits '+width);
    assert.ok(result.noImages);
-   await page.locator('#quote .quote-entry-shell-toggle').click();
-   assert.equal(await page.locator('#quote .quote-entry-shell').evaluate(el=>el.classList.contains('is-collapsed')),false);
-   assert.equal(await page.locator('#quote #species').inputValue(),'缅甸柚木','floor input unchanged on expand');
+   const open=page.locator('#quote .quote-entry-shell-toggle'),toggle=page.locator('#qaToggle');
+   await open.click();
+   assert.equal(await page.locator('#species').inputValue(),'缅甸柚木');
+   assert.ok(await page.locator('#quoteAccessories').isHidden());
+   await toggle.click();
+   assert.equal(await page.locator('#batten').inputValue(),'5');
+   assert.ok(await page.locator('#material').isVisible());
+   assert.ok(await page.locator('#skirt').isHidden());
+   await page.locator('#qaAdd').click();
+   await page.locator('#qaOptions button').filter({hasText:'踢脚线'}).click();
+   await page.locator('#skirt').fill('52');
+   await page.locator('#skirtPrice').fill('15');
+   assert.equal(await page.evaluate(()=>calc().total),await page.evaluate(()=>calc().originalTotal));
+   assert.equal(await page.locator('#qaSubtotal').textContent(),'¥815');
+   assert.ok(await page.evaluate(()=>{
+    const rect=id=>document.getElementById(id).getBoundingClientRect();
+    const same=(a,b)=>['left','width','height'].every(k=>Math.abs(rect(a)[k]-rect(b)[k])<1);
+    const toolbar=document.querySelector('.quote-entry-toolbar');
+    return same('install','skirt')&&same('price','skirtPrice')&&toolbar.scrollWidth<=toolbar.clientWidth+1;
+   }));
+   await page.locator('[aria-label="移除踢脚线"]').click();
+   assert.equal(await page.locator('#qaSubtotal').textContent(),'¥35');
+   await toggle.click();
+   assert.ok(await page.locator('#quoteAccessories').isHidden());
    await page.locator('#quote .quote-entry-arrow').click();
-   assert.equal(await page.locator('#quote .quote-entry-shell').evaluate(el=>el.classList.contains('is-collapsed')),true);
-   await page.locator('#quote details.quote-entry-optional:not(.quote-compact-note)>summary').click();
-   assert.equal(await page.locator('#quote details.quote-entry-optional:not(.quote-compact-note)').evaluate(el=>el.open),true);
-   assert.equal(await page.locator('#quote #batten').inputValue(),'5','accessory field intact');
-   await page.locator('#quote details.quote-entry-optional:not(.quote-compact-note)>summary').click();
+   assert.equal(await open.getAttribute('aria-expanded'),'false');
    await page.evaluate(()=>{
-    const $=id=>document.getElementById(id);
-    ['species','price','area','batten','material'].forEach(k=>$(k).value='');
+    ['species','price','area','batten','material'].forEach(k=>document.getElementById(k).value='');
     document.getElementById('quoteExtraProducts').replaceChildren();
-    $('species').dispatchEvent(new Event('input',{bubbles:true}));calc();
+    document.getElementById('species').dispatchEvent(new Event('input',{bubbles:true}));calc();
    });
-   await page.waitForFunction(()=>{
-    const f=document.querySelector('#quote .quote-entry-shell .v476-step-status');
-    const a=document.querySelector('#quote details.quote-entry-optional .v476-step-status');
-    return f.hidden&&a.hidden;
-   });
-   result=await snapshot();
-   assert.equal(result.floorStatus,'');assert.equal(result.auxStatus,'');
-   console.log('V476 compact steps',width+'x'+height,JSON.stringify({height:[result.floorHeight,result.auxHeight],gap:Math.round(result.auxTop-result.floorTop-result.floorHeight)}));
+   await waitForStatus('');
+   assert.ok((await snapshot()).floorHidden);
+   console.log('PASS project checklist',width);
    await context.close();
   }
-  console.log('PASS V476: compact 2/3 rows, no images, dynamic actual selection, expand/collapse, 7 viewports.');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});
