@@ -127,7 +127,7 @@
   }
   & .sale-grid :is(input,select){display:block!important;margin:0!important;padding:0 6px!important;appearance:auto}
   & .sale-grid select{padding:0 2px!important}
-  & .sale-grid .oe-remove{background:transparent!important;color:#933!important;width:100%!important;padding:0!important;height:40px!important;border:0!important;margin:0!important}
+  & .sale-grid .oe-remove{background:transparent!important;color:#777881!important;width:100%!important;padding:0!important;height:40px!important;border:0!important;margin:0!important}
    & .sale-header,& #editSalesRows .sale-grid:not(.oe-open)>:not(.oe-summary),& #editSalesRows [data-sales-subtotal]{display:none!important}
    & #editSalesRows .sale-grid:not(.oe-open){display:block!important;padding:0 10px!important}
    & #editSalesRows .oe-summary{display:flex!important;grid-area:summary}
@@ -153,7 +153,15 @@
    & [data-sales-field=qty]{grid-area:q}
    & [data-sales-field=unit]{grid-area:u}
    & [data-sales-field=price]{grid-area:p}
-   & #editSalesRows .oe-remove{grid-area:remove;color:#933!important;font-size:19px!important}
+   & #editSalesRows{container:charges / inline-size}
+   & #editSalesRows .sale-grid.oe-open .oe-remove{
+    grid-area:remove;display:grid!important;place-items:center;min-width:0!important;box-shadow:none!important;
+    background:transparent!important;color:#777881!important;min-height:36px!important
+   }
+   & #editSalesRows .sale-grid.oe-open .oe-summary{justify-content:flex-end!important;gap:6px!important;min-height:40px!important}
+   & #editSalesRows .sale-grid.oe-open .oe-check-charge{padding:0;line-height:17px}
+   & #editSalesRows .sale-grid.oe-open .oe-caption{font-size:12px;line-height:17px}
+
   & .oe-caption{line-height:17px;align-self:end}
   & .timeline-toggle-row{display:flex;align-items:center;justify-content:space-between;padding:0 15px;gap:12px}
   & .oe-charges{margin-top:12px}
@@ -182,11 +190,6 @@
  }
  @media(min-width:700px){
   #orderEditModal{align-items:flex-start!important;padding-top:max(12px,2.5dvh,50dvh - 460px)!important}
-  #orderEditModal #editSalesRows .sale-grid.oe-open{
-   grid-template-columns:minmax(0,1.6fr) minmax(80px,1fr) 70px minmax(80px,1fr) 36px minmax(85px,auto);
-   grid-template-areas:"field qty unit price remove summary" "field q u p remove summary";
-   padding:6px 10px 9px!important;column-gap:8px
-  }
   #orderEditModal .edit-product-card.oe-open .order-product-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)!important}
   #orderEditModal .edit-product-card.oe-open .order-product-pricing-grid{grid-column:auto!important}
  }
@@ -512,7 +515,7 @@
    & .oe-private{border-left:1px solid var(--line);padding-left:18px}
    & #editCostDetails{margin-top:0!important}
    & .modal-actions{grid-template-columns:180px 180px!important;justify-content:end!important}
-   & #editSalesRows .sale-grid.oe-open{grid-template-columns:minmax(0,1fr) 68px 56px 68px 29px minmax(85px,auto);gap:2px 5px}
+
    & #linkedCosts .cost-line.is-open .cost-entry{max-width:190px;width:100%;justify-self:end}
    & #linkedCosts .cost-line.is-open .cost-rate{max-width:290px;width:100%;justify-self:end}
    & #linkedCosts .cost-line.is-open{grid-template-columns:auto minmax(0,1fr) auto}
@@ -680,5 +683,30 @@
 @layer controls {
  #quote .quote-result-payment .ratio-manual:not(:focus-within) .ratio-manual-input{
   position:absolute!important;inset:0!important;width:100%!important;max-width:none!important;pointer-events:auto!important;cursor:text;
+ }
+}
+
+@layer editor {
+ @container charges (min-width: 460px) {
+  #orderEditModal #editSalesRows .sale-grid.oe-open{
+   grid-template-columns:minmax(0,1fr) 16% 60px 17% 32px minmax(86px,auto);
+   grid-template-areas:"field qty unit price remove summary" "field q u p remove summary";
+   padding:6px 10px!important;gap:3px 6px
+  }
+ }
+ @container charges (min-width: 620px) {
+  #orderEditModal #editSalesRows .sale-grid.oe-open{
+   grid-template-columns:minmax(0,1fr) auto 14% auto 64px auto 15% 36px minmax(98px,auto);
+   grid-template-areas:"field qty q unit u price p remove summary";
+   gap:1px 8px;padding:5px 10px!important;
+   & .oe-caption{align-self:center;white-space:nowrap;font-size:13px}
+   &.oe-check{
+    grid-template-columns:minmax(0,1fr) auto 11% auto 58px auto 13% 32px minmax(84px,auto);
+    grid-template-areas:"field qty q unit u price p remove summary" "note qty q unit u price p remove summary";
+    column-gap:6px;
+    & input[data-sales-title]{height:26px!important;min-height:26px!important}
+    & .oe-check-charge{grid-area:note;font-size:11px;line-height:16px;text-wrap:balance}
+   }
+  }
  }
 }
