@@ -18,6 +18,7 @@
   const groups=[['skirt','踢脚线'],['batten','龙骨'],['material','防潮膜'],['freight','运输费'],['remove','拆除费'],['quoteOtherFee','其他费用']];
   const fields=id('qaFields'),options=id('qaOptions'),add=id('qaAdd');
   let picking=false,more=false;
+  const floorAdd=actions.querySelector('.inline-add-floor');
   const toggle=button('＋ 辅材',()=>{
    panel.hidden=!panel.hidden;
    picking=more=false;
@@ -90,6 +91,8 @@
    if(count)parts.push('辅材 '+count+' 项');
    status.textContent=parts.join(' · ');status.hidden=!parts.length;
    title.setAttribute('aria-label','②项目清单'+(parts.length?'，'+status.textContent:''));
+   // The floor action remains available for adding further products.
+   floorAdd.dataset.active=String(!!id('quoteExtraProducts').querySelector('[data-quote-extra]'));
    toggle.setAttribute('aria-expanded',String(!panel.hidden));
    toggle.textContent=!panel.hidden?'收起辅材':count?'辅材 '+count:'＋ 辅材';
    id('qaSubtotal').textContent=visible?money(total):'';

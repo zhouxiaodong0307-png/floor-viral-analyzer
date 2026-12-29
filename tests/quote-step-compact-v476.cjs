@@ -65,6 +65,12 @@ const fs=require('node:fs');
    assert.equal(await page.locator('#species').inputValue(),'缅甸柚木');
    assert.ok(await page.locator('#quoteAccessories').isHidden());
    await toggle.click();
+   const buttonStyle=selector=>page.locator(selector).evaluate(el=>{
+    const {width,height,top}=el.getBoundingClientRect(),s=getComputedStyle(el);
+    return [width,height,top,s.fontSize,s.fontWeight,s.borderRadius,s.backgroundColor,s.color];
+   });
+   const floorButton='#quote .quote-entry-head-actions .inline-add-floor';
+   assert.deepEqual(await buttonStyle(floorButton),await buttonStyle('#qaToggle'),'active buttons match');
    assert.equal(await page.locator('#batten').inputValue(),'5');
    assert.ok(await page.locator('#material').isVisible());
    assert.ok(await page.locator('#skirt').isHidden());
@@ -105,6 +111,13 @@ const fs=require('node:fs');
    });
    await waitForStatus('');
    assert.ok((await snapshot()).floorHidden);
+   await open.click();
+   assert.deepEqual(await buttonStyle(floorButton),await buttonStyle('#qaToggle'),'inactive buttons match');
+   await page.locator(floorButton).click();
+   await page.waitForSelector(floorButton+'[data-active=true]');
+   assert.notEqual((await buttonStyle(floorButton))[6],(await buttonStyle('#qaToggle'))[6]);
+   await toggle.click();
+   assert.deepEqual(await buttonStyle(floorButton),await buttonStyle('#qaToggle'));
    console.log('PASS project checklist',width);
    await context.close();
   }
