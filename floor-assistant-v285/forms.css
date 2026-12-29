@@ -133,8 +133,9 @@
    & #editSalesRows .oe-summary{display:flex!important;grid-area:summary}
    & #editSalesRows .oe-open{
     display:grid!important;align-items:center;box-shadow:inset 0 0 0 1px #d9d9dd;
-    grid-template-columns:minmax(0,1fr) clamp(60px,17vw,80px) minmax(0,1fr) 36px;
-    grid-template-areas:"field field summary summary" "qty unit price ." "q u p remove";gap:2px 6px;padding:4px 10px 10px!important
+    --sale-unit:clamp(60px,17vw,80px);
+    grid-template-columns:minmax(0,1fr) var(--sale-unit) max(75px,calc((100% - var(--sale-unit) - 88px)/2)) 32px;
+    grid-template-areas:"field field summary remove" "qty unit price price" "q u p p";gap:2px 6px;padding:4px 10px 10px!important
    }
    & #editSalesRows .oe-open .oe-summary{padding:0!important;gap:10px!important}
    & #editSalesRows .oe-open .oe-summary b{min-width:0;overflow-wrap:anywhere}
@@ -688,20 +689,23 @@
 @layer editor {
  @container charges (min-width: 460px) {
   #orderEditModal #editSalesRows .sale-grid.oe-open{
-   grid-template-columns:minmax(0,1fr) 16% 60px 17% 32px minmax(86px,auto);
-   grid-template-areas:"field qty unit price remove summary" "field q u p remove summary";
-   padding:6px 10px!important;gap:3px 6px
+   grid-template-columns:minmax(0,1fr) 16% 60px 17% minmax(96px,auto);
+   grid-template-areas:"field qty unit price remove" "field q u p summary";
+   padding:3px 10px 6px!important;gap:1px 8px;
+   & .oe-caption{align-self:center}
+   & .oe-remove{width:32px!important;justify-self:end;margin-right:-6px!important;height:26px!important;min-height:26px!important}
+   & .oe-summary{min-height:32px!important}
   }
  }
  @container charges (min-width: 620px) {
   #orderEditModal #editSalesRows .sale-grid.oe-open{
-   grid-template-columns:minmax(0,1fr) auto 14% auto 64px auto 15% 36px minmax(98px,auto);
-   grid-template-areas:"field qty q unit u price p remove summary";
+   grid-template-columns:minmax(0,1fr) auto 14% auto 64px auto 15% minmax(100px,auto);
+   grid-template-areas:"field qty q unit u price p remove" "field qty q unit u price p summary";
    gap:1px 8px;padding:5px 10px!important;
    & .oe-caption{align-self:center;white-space:nowrap;font-size:13px}
    &.oe-check{
-    grid-template-columns:minmax(0,1fr) auto 11% auto 58px auto 13% 32px minmax(84px,auto);
-    grid-template-areas:"field qty q unit u price p remove summary" "note qty q unit u price p remove summary";
+    grid-template-columns:minmax(0,1fr) auto 11% auto 58px auto 13% minmax(94px,auto);
+    grid-template-areas:"field qty q unit u price p remove" "note qty q unit u price p summary";
     column-gap:6px;
     & input[data-sales-title]{height:26px!important;min-height:26px!important}
     & .oe-check-charge{grid-area:note;font-size:11px;line-height:16px;text-wrap:balance}

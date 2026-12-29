@@ -21,6 +21,12 @@ require('./muye-helper.cjs')([320,390,440,768,1024,1280],async(p,a,w)=>{
   const beside=rect.top>=field('name').bottom-1&&rect.right<=row.querySelector('.oe-qty').getBoundingClientRect().left;
   return (row.parentElement.clientWidth>=620?beside:below)&&row.scrollWidth<=row.clientWidth+1;
  }));
+ a.ok(await item.evaluate(row=>{
+  const box=s=>row.querySelector(s).getBoundingClientRect();
+  const del=box('.oe-remove'),sum=box('.oe-summary'),r=row.getBoundingClientRect();
+  return r.right-del.right<=12&&del.right<=r.right&&del.top>=r.top&&del.top-r.top<10&&
+   (del.bottom<=sum.top||del.left>=sum.right)&&del.bottom<=box('[data-sales-field=price]').bottom;
+ }),'trash stays at top right without overlapping the amount');
  const price=item.locator('[data-sales-field=price]');
  await price.fill('1800');
  a.equal(await notice.count(),0);
