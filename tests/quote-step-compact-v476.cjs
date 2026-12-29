@@ -118,6 +118,15 @@ const fs=require('node:fs');
    assert.notEqual((await buttonStyle(floorButton))[6],(await buttonStyle('#qaToggle'))[6]);
    await toggle.click();
    assert.deepEqual(await buttonStyle(floorButton),await buttonStyle('#qaToggle'));
+   await page.waitForSelector('#quoteExtraProducts .muye-spec-x');
+   const specs=await page.locator('#quote .quote-entry-shell .muye-spec-host').evaluateAll(nodes=>nodes.map(host=>{
+    const input=host.querySelector('input'),r=input.getBoundingClientRect(),key=host.querySelector('.muye-spec-x').getBoundingClientRect();
+    return Math.abs(key.y+key.height/2-r.y-r.height/2)<1 && key.right<r.right && parseFloat(getComputedStyle(input).paddingRight)>r.right-key.left;
+   }));
+   assert.equal(specs.length,2);
+   assert.ok(specs.every(Boolean),'spec keys centered with text clearance');
+   await page.locator('.quote-extra-remove svg').click();
+   assert.equal(await page.locator('#quoteExtraProducts [data-quote-extra]').count(),0);
    console.log('PASS project checklist',width);
    await context.close();
   }

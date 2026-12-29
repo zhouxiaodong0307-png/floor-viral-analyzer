@@ -52,7 +52,7 @@
     refresh();
    });
    del.className='qa-remove';del.setAttribute('aria-label','移除'+name);
-   del.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5.5 6l1 14h11l1-14M10 10v6m4-6v6"/></svg>';
+   del.innerHTML=quoteTrashIcon();
    row.lastElementChild.append(del);
    item.choice=button('＋ '+name,()=>{
     item.editing=true;picking=more=false;

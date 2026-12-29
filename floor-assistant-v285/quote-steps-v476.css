@@ -100,3 +100,20 @@ body .app #quote .quote-entry-head-actions .quote-compact-note>summary{backgroun
  body .app #quote .quote-entry-toolbar .quote-entry-head-actions{gap:4px!important}
  #quote #qaOptions button{padding:0 5px;font-size:12px}
 }
+
+/* Align the multiplication key to the input row independently of field height. */
+body .app #quote .quote-entry-shell .muye-spec-host{
+ display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:start;gap:0!important
+}
+body .app #quote .quote-entry-shell .muye-spec-host>input.muye-spec-numeric{
+ grid-area:2/1
+}
+body .app #quote .quote-entry-shell .muye-spec-host>button.muye-spec-x{
+ grid-area:2/1;place-self:center end;position:relative!important;inset:auto!important;margin:5px 4px 0 0!important;
+ width:28px!important;min-width:28px!important;height:28px!important;min-height:28px!important
+}
+body .app #quote #quoteExtraProducts button.quote-extra-remove{
+ display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box;
+ width:26px!important;min-width:26px!important;height:26px!important;min-height:26px!important;
+ padding:4px!important;margin:0 -5px 0 0!important;background:none!important;border:0!important;box-shadow:none!important;color:#777881!important
+}
