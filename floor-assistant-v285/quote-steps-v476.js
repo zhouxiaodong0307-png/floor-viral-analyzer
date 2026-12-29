@@ -42,11 +42,12 @@
    if(price)mount(price,'单价（元/米）');
    const item={qty,price,row,editing:false};
    const del=button('',()=>{
-    item.editing=false;
     qty.value='0';
     if(price)price.value=price.defaultValue;
     picking=more=false;
     qty.dispatchEvent(new Event('input',{bubbles:true}));
+    // The bubbling input listener marks the row as being edited during recalculation.
+    item.editing=false;
     refresh();
    });
    del.className='qa-remove';del.setAttribute('aria-label','移除'+name);
